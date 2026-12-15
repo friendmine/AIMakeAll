@@ -10,13 +10,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: make test demo connections
+      - run: make test demo connections learn
+      - run: node tools/learn/check.cjs
+      - run: python3 tools/learn/grade.py --file tools/learn/solution.py
   rtl:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y verilator
       - run: make rtl-test linear-rtl projection-rtl generation-rtl
+      - run: make grade-chip STUDY_FILE=tools/learn/solution.py STUDY_MAC=hardware/rtl/mac_int8.sv
   rv32-inference:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

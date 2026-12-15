@@ -1,4 +1,6 @@
 .DS_Store
+/labs/my_solutions.py
+/labs/my_rtl/mac_int8.sv
 __pycache__/
 *.py[cod]
 .venv/

@@ -1,7 +1,21 @@
 PYTHON ?= python3
 VERILATOR ?= verilator
 
-.PHONY: test demo rtl-test eda-doctor
+.DEFAULT_GOAL := test
+.PHONY: test demo rtl-test eda-doctor learn practice grade grade-rtl grade-chip
+
+learn:
+	$(PYTHON) tools/learn/build.py
+
+practice:
+	$(PYTHON) tools/learn/grade.py --init
+
+STUDY_SEED ?= 2701
+STUDY_FILE ?= labs/my_solutions.py
+STUDY_MAC ?= labs/my_rtl/mac_int8.sv
+STUDY_GRADE = $(PYTHON) tools/learn/grade.py --file $(STUDY_FILE) --seed $(STUDY_SEED) --reports build/learn/reports
+grade:
+	$(STUDY_GRADE)
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
@@ -52,6 +66,22 @@ PROJ_TOP := hardware/rtl/projection_tile.sv
 PROJ_RTL := $(PROJ_TOP) hardware/rtl/mac_int8.sv
 PROJ_SHARED := $(PROJ_BUILD)/shared/Vprojection_tile
 PROJ_BANKED := $(PROJ_BUILD)/banked/Vprojection_tile
+
+grade-rtl: $(PROJ_BANKED)
+	$(STUDY_GRADE) --rtl $(PROJ_BANKED)
+
+# Keep learner RTL builds isolated from the frozen experiments.
+# Select a fresh simulator after each edit, even on coarse timestamp filesystems.
+ifneq ($(filter grade-chip,$(MAKECMDGOALS)),)
+STUDY_BUILD := build/learn/rtl-$(if $(wildcard $(STUDY_MAC)),$(shell $(PYTHON) -c 'import hashlib, pathlib, sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()[:16])' "$(STUDY_MAC)"))
+endif
+grade-chip:
+	@test -f $(STUDY_MAC) || { echo "请先运行 make practice"; exit 1; }
+	mkdir -p $(STUDY_BUILD)/mac $(STUDY_BUILD)/tile
+	$(VERILATOR) --cc --exe --build -Wall --top-module mac_int8 --Mdir $(STUDY_BUILD)/mac $(STUDY_MAC) $(CURDIR)/tests/mac_int8_tb.cpp
+	./$(STUDY_BUILD)/mac/Vmac_int8
+	$(VERILATOR) --cc --exe --build --trace -Wall --top-module projection_tile "-GBANKED=1'b1" --Mdir $(STUDY_BUILD)/tile $(PROJ_TOP) $(STUDY_MAC) $(CURDIR)/$(PROJ_LAB)/tile_tb.cpp
+	$(STUDY_GRADE) --rtl $(STUDY_BUILD)/tile/Vprojection_tile --mac $(STUDY_MAC) --trace build/learn/personal.vcd
 
 $(PROJ_SHARED) $(PROJ_BANKED): $(PROJ_RTL) $(PROJ_LAB)/tile_tb.cpp
 	mkdir -p $(@D)
