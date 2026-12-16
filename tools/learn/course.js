@@ -141,6 +141,7 @@ function home() {
         <section class="panel"><h2>从空函数写到真实阵列</h2>
         <p>在仓库根目录运行 make practice，完成 labs/my_solutions.py 中的七个函数，再运行 make grade。配有 Verilator 时，用 make grade-rtl 核对个人命令，再修复自己的乘加电路，运行 make grade-chip。</p>
         <p><a href="#L27">实验 27 · 让个人调度器接管九个投影 →</a></p>
+        <p>运行 make studio-init 打开第二套系统的个人作业。<a href="#L28">折叠阵列</a> · <a href="#L29">手写反向传播</a> · <a href="#L32">双后端编译</a> · <a href="#L36">毕业设计</a> · <a href="../../docs/learn/STUDIO.md">环境与验收 ↗</a></p>
         <p><a class="button" href="#paper">换一组数据复测 · 9 题 →</a></p>
         <a href="../../docs/learn/BYTE.md">从 Th 到第一个字节的完整推导 ↗</a></section>`;
 }

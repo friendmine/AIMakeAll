@@ -290,3 +290,13 @@ $(WORD_DMA_TEST): hardware/rtl/projection_mmio.sv hardware/rtl/projection_stream
 .PHONY: word-dma-test
 word-dma-test: $(WORD_DMA_TEST)
 	$(WORD_DMA_TEST) > build/design-challenge/dma-check.json
+
+# Independent design laboratories. Select explicitly when grading personal work.
+STUDIO := $(addprefix lab,28 29 30 31 32 33 34 35 36)
+.PHONY: $(STUDIO) studio-init $(addsuffix -student,$(STUDIO))
+studio-init:
+	$(PYTHON) tools/studio.py --init
+$(STUDIO):
+	$(PYTHON) tools/studio.py $(@:lab%=%) $(LAB_ARGS)
+$(addsuffix -student,$(STUDIO)):
+	$(PYTHON) tools/studio.py $(patsubst lab%-student,%,$@) --student $(LAB_ARGS)

@@ -1,0 +1,364 @@
+{
+  "lab": 32,
+  "role": "reference-3395ccd7eaee",
+  "seed": 8456,
+  "prompt": "Chip",
+  "freeze": "702019611f8a1caa051e856e12f92abd65b42b80f0f5ad38a38dff174376300a",
+  "inputs": {
+    "labs/32-compiler/reference.py": "5416c7729371fc6d4cafe11142dafac1ca557f6ced449d50906712ff08b4c30c",
+    "tools/studio.py": "b3f1912472497cef7aca4976e23f09612ad2ca676dd5c9ec4ac1736264ba8590",
+    "models/byte_lm.py": "5127206a0facc6b0f76824d59a2e71512a515242e0948d423e1408ba84198dee",
+    "models/deploy.py": "b086faa7aa51100cc223dfc5835e789f90ce696cd539eab06c94aaf40e1392a7",
+    "labs/17-language-soc/generate.c": "ccff5a4afaf2d3683ece5abe4b0e2eeb4561922567954bc1ab0a0dcb2b320c3b",
+    "hardware/rtl/generation_soc.sv": "42537ab220c9e42e557f0c88df5c89a8e449fdd69f210d76c89c27ae201bfe02",
+    "hardware/rtl/projection_mmio.sv": "e3e75087af3cf67617808e4b918054738a57d4da00982712d0d1f2088e2c8bee",
+    "hardware/rtl/projection_stream.sv": "18186fb293dcc9ba566b563e20aeda1bcacaef57bac9c73d5e4be5396575925f",
+    "labs/32-compiler/run.py": "1e2dc9560655270c8bf8c4d582cc2c71cdf70c068bdf89f8389a5e5effc28698",
+    "labs/31-gqa/device.py": "bef5cb55107a86530d0d9e98162437621920ab5e2d2790096022f6230819b71c",
+    "labs/31-gqa/reference.py": "e4e6ffec13be74cd17e244983e3596f638f808b4f5e7193518a5266194234c37",
+    "labs/28-folded/run.py": "c050b8cc70f9e130b60a5d6baab567f00d0ff691bd0216372b89566953e2976b"
+  },
+  "python": "3.11.7",
+  "torch": "2.14.1",
+  "reference_match": true,
+  "status": "passed",
+  "results": {
+    "graphs": [
+      {
+        "plan": {
+          "types": {
+            "x": [
+              3,
+              32,
+              1
+            ],
+            "h": [
+              3,
+              48,
+              4
+            ],
+            "q": [
+              3,
+              48,
+              1
+            ],
+            "y": [
+              3,
+              32,
+              4
+            ],
+            "out": [
+              3,
+              32,
+              1
+            ]
+          },
+          "slots": {
+            "x": [
+              0,
+              96
+            ],
+            "h": [
+              96,
+              576
+            ],
+            "q": [
+              672,
+              144
+            ],
+            "y": [
+              0,
+              384
+            ],
+            "out": [
+              384,
+              96
+            ]
+          },
+          "peak": 816,
+          "code": [
+            {
+              "op": "linear",
+              "dst": "h",
+              "args": [
+                "x"
+              ],
+              "slices": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  8,
+                  16
+                ],
+                [
+                  16,
+                  24
+                ],
+                [
+                  24,
+                  32
+                ]
+              ],
+              "epilogue": "bias_relu"
+            },
+            {
+              "op": "requant",
+              "dst": "q",
+              "args": [
+                "h"
+              ],
+              "cpu": "signed shift and saturation"
+            },
+            {
+              "op": "linear",
+              "dst": "y",
+              "args": [
+                "q"
+              ],
+              "slices": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  8,
+                  16
+                ],
+                [
+                  16,
+                  24
+                ],
+                [
+                  24,
+                  32
+                ],
+                [
+                  32,
+                  40
+                ],
+                [
+                  40,
+                  48
+                ]
+              ],
+              "epilogue": "bias"
+            },
+            {
+              "op": "requant",
+              "dst": "out",
+              "args": [
+                "y"
+              ],
+              "cpu": "signed shift and saturation"
+            }
+          ]
+        },
+        "measured": {
+          "stream": {
+            "commands": 96,
+            "cycles": 2784
+          },
+          "fold": {
+            "commands": 96,
+            "cycles": 5088
+          }
+        }
+      },
+      {
+        "plan": {
+          "types": {
+            "x": [
+              7,
+              47,
+              1
+            ],
+            "a": [
+              7,
+              7,
+              4
+            ],
+            "b": [
+              7,
+              7,
+              4
+            ],
+            "z": [
+              7,
+              7,
+              4
+            ],
+            "q": [
+              7,
+              7,
+              1
+            ],
+            "pred": [
+              7,
+              5,
+              4
+            ]
+          },
+          "slots": {
+            "x": [
+              0,
+              332
+            ],
+            "a": [
+              528,
+              196
+            ],
+            "b": [
+              528,
+              196
+            ],
+            "z": [
+              0,
+              196
+            ],
+            "q": [
+              196,
+              52
+            ],
+            "pred": [
+              0,
+              140
+            ]
+          },
+          "peak": 724,
+          "code": [
+            {
+              "op": "linear",
+              "dst": "a",
+              "args": [
+                "x"
+              ],
+              "slices": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  8,
+                  16
+                ],
+                [
+                  16,
+                  24
+                ],
+                [
+                  24,
+                  32
+                ],
+                [
+                  32,
+                  40
+                ],
+                [
+                  40,
+                  47
+                ]
+              ],
+              "epilogue": "bias"
+            },
+            {
+              "op": "linear",
+              "dst": "b",
+              "args": [
+                "x"
+              ],
+              "slices": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  8,
+                  16
+                ],
+                [
+                  16,
+                  24
+                ],
+                [
+                  24,
+                  32
+                ],
+                [
+                  32,
+                  40
+                ],
+                [
+                  40,
+                  47
+                ]
+              ],
+              "epilogue": "bias"
+            },
+            {
+              "op": "max",
+              "dst": "z",
+              "args": [
+                "b",
+                "a"
+              ],
+              "cpu": "elementwise join"
+            },
+            {
+              "op": "requant",
+              "dst": "q",
+              "args": [
+                "z"
+              ],
+              "cpu": "signed shift and saturation"
+            },
+            {
+              "op": "linear",
+              "dst": "pred",
+              "args": [
+                "q"
+              ],
+              "slices": [
+                [
+                  0,
+                  7
+                ]
+              ],
+              "epilogue": "bias"
+            }
+          ]
+        },
+        "measured": {
+          "stream": {
+            "commands": 52,
+            "cycles": 1483
+          },
+          "fold": {
+            "commands": 52,
+            "cycles": 2897
+          }
+        }
+      }
+    ],
+    "limit": 8,
+    "faults": [
+      {
+        "fault": "dangling",
+        "detected": "SSA"
+      },
+      {
+        "fault": "wrong K",
+        "detected": "shape"
+      },
+      {
+        "fault": "float input",
+        "detected": "dtype"
+      },
+      {
+        "fault": "overlap",
+        "detected": "live alias"
+      }
+    ]
+  }
+}

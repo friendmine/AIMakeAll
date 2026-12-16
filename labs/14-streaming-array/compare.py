@@ -15,8 +15,8 @@ from models.deploy import quantize_rows
 from replay import project
 
 
-def synth(top, library, sta, out):
-    paths = [ROOT / "hardware/rtl/mac_int8.sv", ROOT / f"hardware/rtl/{top}.sv"]
+def synth(top, library, sta, out, rtl_path=None):
+    paths = [ROOT / "hardware/rtl/mac_int8.sv", rtl_path or ROOT / f"hardware/rtl/{top}.sv"]
     bank = "chparam -set BANKED 1 projection_tile" if top == "projection_tile" else ""
     script = out / "synth.ys"
     script.write_text(f'''read_verilog -sv "{paths[0]}" "{paths[1]}"

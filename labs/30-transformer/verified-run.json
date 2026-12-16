@@ -1,0 +1,63 @@
+{
+  "lab": 30,
+  "role": "reference",
+  "seed": 1030,
+  "prompt": "Th",
+  "freeze": "db801b849b0b8b48ee9fc20ba7e95bfb3dab12d856cca1f44e90ffb3166f9bfc",
+  "inputs": {
+    "labs/30-transformer/reference.py": "0c39195bbf5bdd772891ad5291e5e72f3e2fbf6ac8fb8d3a782bb94359a4df14",
+    "tools/studio.py": "b3f1912472497cef7aca4976e23f09612ad2ca676dd5c9ec4ac1736264ba8590",
+    "models/byte_lm.py": "5127206a0facc6b0f76824d59a2e71512a515242e0948d423e1408ba84198dee",
+    "models/deploy.py": "b086faa7aa51100cc223dfc5835e789f90ce696cd539eab06c94aaf40e1392a7",
+    "labs/30-transformer/run.py": "4537011280b9db4c1c069fbc22e92ca95810a3dc81ff26bc868d3b86f670f13e",
+    "labs/29-autodiff/reference.py": "a48ecc3dfb5cd69adf847a314463ffd4cddd24ddef2b7e3a4776af6b66410529",
+    "labs/10-language-model/train.py": "f6e5b2ff50d57b234afb9431ecc5be7e51a50695cc94923a609f2335cc0c7aed"
+  },
+  "python": "3.11.7",
+  "torch": "2.14.1",
+  "reference_match": true,
+  "status": "passed",
+  "results": {
+    "layers": [
+      8.881784197001252e-16,
+      1.3322676295501878e-15,
+      1.3322676295501878e-15
+    ],
+    "grad": 6.938893903907228e-17,
+    "first_step": 1.3010426069826053e-13,
+    "seed": 1030,
+    "steps": 1600,
+    "corpus": "c00587448220e794a5c8c85ae984767bc24176930e84977d3776e674327e94b9",
+    "loss_every_200": [
+      2.5466487407684326,
+      2.434353828430176,
+      2.434100866317749,
+      2.2599432468414307,
+      1.8883250951766968,
+      1.7582292556762695,
+      1.802252173423767,
+      1.7015243768692017
+    ],
+    "quality": {
+      "validation": {
+        "target_bytes": 97872,
+        "ppl": 7.92548868083122,
+        "bigram_ppl": 12.23891722843407
+      },
+      "test": {
+        "target_bytes": 8772,
+        "ppl": 8.28761043101502,
+        "bigram_ppl": 13.248682664058817
+      }
+    },
+    "generated": "65207374616e206f",
+    "resume": true,
+    "parameters": 34784,
+    "faults": [
+      {
+        "fault": "read next position",
+        "detected": "future leaked"
+      }
+    ]
+  }
+}

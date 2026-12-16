@@ -1,0 +1,46 @@
+{
+  "lab": 29,
+  "role": "reference-7ea75286ecdc",
+  "seed": 8454,
+  "prompt": "Chip",
+  "freeze": "4af9021bffc81b62aa0169a4dc0ead44470fc2d859014f0fe96bc4a889e15db7",
+  "inputs": {
+    "labs/29-autodiff/reference.py": "a48ecc3dfb5cd69adf847a314463ffd4cddd24ddef2b7e3a4776af6b66410529",
+    "tools/studio.py": "b3f1912472497cef7aca4976e23f09612ad2ca676dd5c9ec4ac1736264ba8590",
+    "models/byte_lm.py": "5127206a0facc6b0f76824d59a2e71512a515242e0948d423e1408ba84198dee",
+    "models/deploy.py": "b086faa7aa51100cc223dfc5835e789f90ce696cd539eab06c94aaf40e1392a7",
+    "labs/29-autodiff/run.py": "e2a5cc79cd0d534a5f34cf9a587220164efd809ad578c61aa88fdd31417e2bf5"
+  },
+  "python": "3.11.7",
+  "torch": "2.14.1",
+  "reference_match": true,
+  "status": "passed",
+  "results": {
+    "width": 5,
+    "gradients": {
+      "matmul": {
+        "torch": 3.552713678800501e-15,
+        "central": 1.111192415859108e-09
+      },
+      "normalization": {
+        "torch": 7.355227538141662e-16,
+        "central": 4.617485283020528e-10
+      },
+      "cross_entropy": {
+        "torch": 1.1102230246251565e-16,
+        "central": 3.025931588629405e-11
+      },
+      "shared": {
+        "torch": 2.220446049250313e-16,
+        "central": 1.7181989164782863e-10
+      }
+    },
+    "steps": 3,
+    "faults": [
+      {
+        "fault": "lost shared edge",
+        "detected": "shared bias gradient"
+      }
+    ]
+  }
+}

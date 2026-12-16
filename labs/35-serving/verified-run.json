@@ -1,0 +1,205 @@
+{
+  "lab": 35,
+  "role": "reference",
+  "seed": 1035,
+  "prompt": "Th",
+  "freeze": "327737b34d4e4d751e48a638c84375bdf85a41986563aac5e2d74394b14eb37f",
+  "inputs": {
+    "labs/35-serving/reference.py": "70989435ea629fda389537cd526a12cc77f8f80b80a91d3bde778a49f822b504",
+    "tools/studio.py": "b3f1912472497cef7aca4976e23f09612ad2ca676dd5c9ec4ac1736264ba8590",
+    "models/byte_lm.py": "5127206a0facc6b0f76824d59a2e71512a515242e0948d423e1408ba84198dee",
+    "models/deploy.py": "b086faa7aa51100cc223dfc5835e789f90ce696cd539eab06c94aaf40e1392a7",
+    "labs/17-language-soc/generate.c": "ccff5a4afaf2d3683ece5abe4b0e2eeb4561922567954bc1ab0a0dcb2b320c3b",
+    "hardware/rtl/generation_soc.sv": "42537ab220c9e42e557f0c88df5c89a8e449fdd69f210d76c89c27ae201bfe02",
+    "hardware/rtl/projection_mmio.sv": "e3e75087af3cf67617808e4b918054738a57d4da00982712d0d1f2088e2c8bee",
+    "hardware/rtl/projection_stream.sv": "18186fb293dcc9ba566b563e20aeda1bcacaef57bac9c73d5e4be5396575925f",
+    "labs/35-serving/run.py": "8d0e635e56501cb8aa70f5e0d038d90118d2c5e9a064efd61a568f592f69f0f5",
+    "labs/31-gqa/device.py": "bef5cb55107a86530d0d9e98162437621920ab5e2d2790096022f6230819b71c",
+    "labs/31-gqa/reference.py": "e4e6ffec13be74cd17e244983e3596f638f808b4f5e7193518a5266194234c37"
+  },
+  "python": "3.11.7",
+  "torch": "2.14.1",
+  "reference_match": true,
+  "status": "passed",
+  "results": {
+    "samples": {
+      "1": [
+        {
+          "ttft_us": [
+            1660.17,
+            3801.25,
+            3801.25
+          ],
+          "gap_us": [
+            139.25,
+            158.71,
+            252.67
+          ],
+          "peak_KV": 2304,
+          "max_batch": 1,
+          "bytes_per_second": 6851.11
+        },
+        {
+          "ttft_us": [
+            1591.17,
+            3483.42,
+            3483.42
+          ],
+          "gap_us": [
+            136.54,
+            141.33,
+            143.5
+          ],
+          "peak_KV": 2304,
+          "max_batch": 1,
+          "bytes_per_second": 7299.27
+        },
+        {
+          "ttft_us": [
+            1607.79,
+            3540.58,
+            3540.58
+          ],
+          "gap_us": [
+            137.42,
+            145.58,
+            160.38
+          ],
+          "peak_KV": 2304,
+          "max_batch": 1,
+          "bytes_per_second": 7207.5
+        },
+        {
+          "ttft_us": [
+            1571.46,
+            3449.75,
+            3449.75
+          ],
+          "gap_us": [
+            133.92,
+            140.5,
+            144.58
+          ],
+          "peak_KV": 2304,
+          "max_batch": 1,
+          "bytes_per_second": 7371.86
+        },
+        {
+          "ttft_us": [
+            1577.12,
+            3477.71,
+            3477.71
+          ],
+          "gap_us": [
+            135.88,
+            139.33,
+            154.25
+          ],
+          "peak_KV": 2304,
+          "max_batch": 1,
+          "bytes_per_second": 7307.38
+        }
+      ],
+      "4": [
+        {
+          "ttft_us": [
+            196.33,
+            206.42,
+            206.42
+          ],
+          "gap_us": [
+            158.12,
+            190.0,
+            190.38
+          ],
+          "peak_KV": 6912,
+          "max_batch": 4,
+          "bytes_per_second": 19675.18
+        },
+        {
+          "ttft_us": [
+            177.62,
+            212.96,
+            212.96
+          ],
+          "gap_us": [
+            154.75,
+            168.12,
+            168.38
+          ],
+          "peak_KV": 6912,
+          "max_batch": 4,
+          "bytes_per_second": 19434.48
+        },
+        {
+          "ttft_us": [
+            183.42,
+            215.79,
+            215.79
+          ],
+          "gap_us": [
+            151.17,
+            170.83,
+            171.17
+          ],
+          "peak_KV": 6912,
+          "max_batch": 4,
+          "bytes_per_second": 19600.48
+        },
+        {
+          "ttft_us": [
+            175.25,
+            210.29,
+            210.29
+          ],
+          "gap_us": [
+            152.04,
+            171.21,
+            172.71
+          ],
+          "peak_KV": 6912,
+          "max_batch": 4,
+          "bytes_per_second": 19747.82
+        },
+        {
+          "ttft_us": [
+            182.79,
+            206.92,
+            206.92
+          ],
+          "gap_us": [
+            156.08,
+            170.96,
+            172.67
+          ],
+          "peak_KV": 6912,
+          "max_batch": 4,
+          "bytes_per_second": 19426.81
+        }
+      ]
+    },
+    "median_Bps": {
+      "1": 7299.27,
+      "4": 19600.48
+    },
+    "swap_changed": [
+      "0",
+      "3",
+      "7"
+    ],
+    "done": 6,
+    "cancelled": 2,
+    "rejected": 3,
+    "burst_rejected": 1,
+    "faults": [
+      {
+        "fault": "swapped KV",
+        "detected": "request isolation 0"
+      },
+      {
+        "fault": "cancel leak",
+        "detected": "KV leak"
+      }
+    ]
+  }
+}

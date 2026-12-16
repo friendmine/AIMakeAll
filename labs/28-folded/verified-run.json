@@ -1,0 +1,177 @@
+{
+  "lab": 28,
+  "role": "reference",
+  "seed": 1028,
+  "prompt": "Th",
+  "freeze": "3ebb5e7d1b257d865311e8785efe671ed846529146f58028eaba8f7b90bd2480",
+  "inputs": {
+    "labs/28-folded/reference.sv": "ebcbada64336eafe25636614e070b1b79c303eaa838cc51684d28685e9fc9503",
+    "tools/studio.py": "b3f1912472497cef7aca4976e23f09612ad2ca676dd5c9ec4ac1736264ba8590",
+    "models/byte_lm.py": "5127206a0facc6b0f76824d59a2e71512a515242e0948d423e1408ba84198dee",
+    "models/deploy.py": "b086faa7aa51100cc223dfc5835e789f90ce696cd539eab06c94aaf40e1392a7",
+    "labs/28-folded/run.py": "c050b8cc70f9e130b60a5d6baab567f00d0ff691bd0216372b89566953e2976b",
+    "labs/14-streaming-array/compare.py": "70ecb0172cc70d3392b4a2b7c6de7fe7218ac887f3ed1dce63fc8a4daebb204b"
+  },
+  "python": "3.11.7",
+  "torch": "2.14.1",
+  "reference_match": true,
+  "status": "passed",
+  "results": {
+    "cases": 79,
+    "clock_ns": 50,
+    "liberty": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
+    "fixture": "068b5f12a7d905f7578dedb03bc7f201f63ad3946cdcd5d3853cd1de5466365e",
+    "perf": {
+      "stream": {
+        "cell_area_um2": 75537.4464,
+        "setup_slack_ns": 39.52,
+        "32prefill": {
+          "shape_mkn": [
+            5,
+            16,
+            32
+          ],
+          "commands": 16,
+          "cells": 160,
+          "cycles": 688,
+          "useful_macs": 2560,
+          "mac_edges": 256,
+          "local_read_bytes": 0,
+          "input_bytes": 2048,
+          "output_bytes": 640,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.23255813953488372
+        },
+        "32decode": {
+          "shape_mkn": [
+            1,
+            16,
+            32
+          ],
+          "commands": 8,
+          "cells": 32,
+          "cycles": 296,
+          "useful_macs": 512,
+          "mac_edges": 128,
+          "local_read_bytes": 0,
+          "input_bytes": 1024,
+          "output_bytes": 128,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.10810810810810811
+        },
+        "24prefill": {
+          "shape_mkn": [
+            5,
+            16,
+            24
+          ],
+          "commands": 12,
+          "cells": 120,
+          "cycles": 516,
+          "useful_macs": 1920,
+          "mac_edges": 192,
+          "local_read_bytes": 0,
+          "input_bytes": 1536,
+          "output_bytes": 480,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.23255813953488372
+        },
+        "24decode": {
+          "shape_mkn": [
+            1,
+            16,
+            24
+          ],
+          "commands": 6,
+          "cells": 24,
+          "cycles": 222,
+          "useful_macs": 384,
+          "mac_edges": 96,
+          "local_read_bytes": 0,
+          "input_bytes": 768,
+          "output_bytes": 96,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.10810810810810811
+        }
+      },
+      "fold": {
+        "cell_area_um2": 40799.1296,
+        "setup_slack_ns": 38.57,
+        "32prefill": {
+          "shape_mkn": [
+            5,
+            16,
+            32
+          ],
+          "commands": 16,
+          "cells": 160,
+          "cycles": 1328,
+          "useful_macs": 2560,
+          "mac_edges": 640,
+          "local_read_bytes": 0,
+          "input_bytes": 2048,
+          "output_bytes": 640,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.4819277108433735
+        },
+        "32decode": {
+          "shape_mkn": [
+            1,
+            16,
+            32
+          ],
+          "commands": 8,
+          "cells": 32,
+          "cycles": 424,
+          "useful_macs": 512,
+          "mac_edges": 128,
+          "local_read_bytes": 0,
+          "input_bytes": 1024,
+          "output_bytes": 128,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.3018867924528302
+        },
+        "24prefill": {
+          "shape_mkn": [
+            5,
+            16,
+            24
+          ],
+          "commands": 12,
+          "cells": 120,
+          "cycles": 996,
+          "useful_macs": 1920,
+          "mac_edges": 480,
+          "local_read_bytes": 0,
+          "input_bytes": 1536,
+          "output_bytes": 480,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.4819277108433735
+        },
+        "24decode": {
+          "shape_mkn": [
+            1,
+            16,
+            24
+          ],
+          "commands": 6,
+          "cells": 24,
+          "cycles": 318,
+          "useful_macs": 384,
+          "mac_edges": 96,
+          "local_read_bytes": 0,
+          "input_bytes": 768,
+          "output_bytes": 96,
+          "handshake_wait_cycles": 0,
+          "lane_use_all_cycles": 0.3018867924528302
+        }
+      }
+    },
+    "faults": [
+      {
+        "fault": "flip B[1].7",
+        "detected": "weight sign bit output[0,0]"
+      }
+    ]
+  }
+}

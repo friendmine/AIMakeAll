@@ -5,9 +5,16 @@
 #include "../../runtime/rv32_console.h"
 #include "../../runtime/rv32_cycle.h"
 #include "compiled.h"
+#ifdef AIM_GELU
+#include "activation.h"
+#endif
 #include "../24-design-challenge/profile.h"
 
-static float keys[LAYERS][CTX][D], values[LAYERS][CTX][D];
+#ifndef KV_D
+#define KV_D D
+#endif
+_Static_assert(KV_D > 0 && D % KV_D == 0 && KV_D % (D / HEADS) == 0, "KV group");
+static float keys[LAYERS][CTX][KV_D], values[LAYERS][CTX][KV_D];
 static unsigned device, commands, integer_hash;
 static int8_t activation[64] __attribute__((aligned(4)));
 static volatile uint32_t partial[4];
@@ -101,7 +108,7 @@ static void norm(const float *x, unsigned gain, unsigned offset, float *y)
 
 static void forward(unsigned id, unsigned pos, float *logits, const float *first_qkv)
 {
-    float x[D], h[D], qkv[3 * D], attn[D], up[WIDTH], probs[CTX];
+    float x[D], h[D], qkv[D + 2 * KV_D], attn[D], up[WIDTH], probs[CTX];
     const float *tok = (const float *)(blob + TOK), *positions = (const float *)(blob + POS);
     for (unsigned d = 0; d < D; d++)
         x[d] = tok[id * D + d] + positions[pos * D + d];
@@ -113,15 +120,16 @@ static void forward(unsigned id, unsigned pos, float *logits, const float *first
             linear_plan(4 * l, h, qkv);
         }
         PROFILE_START(attention_begin);
-        memcpy(keys[l][pos], qkv + D, sizeof h);
-        memcpy(values[l][pos], qkv + 2 * D, sizeof h);
+        memcpy(keys[l][pos], qkv + D, sizeof keys[l][pos]);
+        memcpy(values[l][pos], qkv + D + KV_D, sizeof values[l][pos]);
         for (unsigned head = 0; head < HEADS; head++) {
+            unsigned base = (head / (D / KV_D)) * (D / HEADS);
             unsigned begin = head * (D / HEADS), end = begin + D / HEADS;
             float mx = -INFINITY, total = 0;
             for (unsigned t = 0; t <= pos; t++) {
                 float score = 0;
                 for (unsigned d = begin; d < end; d++)
-                    score += qkv[d] * keys[l][t][d];
+                    score += qkv[d] * keys[l][t][base + (d - begin)];
                 probs[t] = score * (1.f / sqrtf(D / HEADS));
                 if (probs[t] > mx)
                     mx = probs[t];
@@ -133,7 +141,7 @@ static void forward(unsigned id, unsigned pos, float *logits, const float *first
             for (unsigned d = begin; d < end; d++) {
                 attn[d] = 0;
                 for (unsigned t = 0; t <= pos; t++)
-                    attn[d] += (probs[t] / total) * values[l][t][d];
+                    attn[d] += (probs[t] / total) * values[l][t][base + (d - begin)];
             }
         }
         PROFILE_END(attention_begin, P_ATTN);
@@ -145,7 +153,11 @@ static void forward(unsigned id, unsigned pos, float *logits, const float *first
         PROFILE_START(gelu_begin);
         for (unsigned i = 0; i < WIDTH; i++) {
             float v = up[i];
+#ifdef AIM_GELU
+            up[i] = activation_lut(v);
+#else
             up[i] = 0.5f * v * (1 + erff(v * 0.7071067811865475f));
+#endif
         }
         PROFILE_END(gelu_begin, P_GELU);
         linear_plan(4 * l + 3, up, h);

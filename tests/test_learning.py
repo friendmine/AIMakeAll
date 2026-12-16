@@ -25,7 +25,7 @@ class LearningTests(unittest.TestCase):
         data = build_data()
         keys = [key for stage in data["stages"] for key in stage["ids"]]
         self.assertCountEqual(keys, data["chapters"].keys())
-        self.assertEqual(len(keys), 76)
+        self.assertEqual(len(keys), 85)
         self.assertGreaterEqual(len(data["modules"]), 287)
         for row in data["modules"].values():
             self.assertIn(row["lesson"], keys)

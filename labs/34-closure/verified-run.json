@@ -1,0 +1,522 @@
+{
+  "lab": 34,
+  "role": "reference",
+  "seed": 1034,
+  "prompt": "Th",
+  "freeze": "93223f124c2c33ab1f1b4fa7c85931d52f5b00e0d0468742eccaf2ac4e642208",
+  "inputs": {
+    "labs/34-closure/reference.py": "86f150e2dc3de098155fe1faf3d98bc920e903a936f9ee79eeac6cd49dc90b5a",
+    "tools/studio.py": "b3f1912472497cef7aca4976e23f09612ad2ca676dd5c9ec4ac1736264ba8590",
+    "models/byte_lm.py": "5127206a0facc6b0f76824d59a2e71512a515242e0948d423e1408ba84198dee",
+    "models/deploy.py": "b086faa7aa51100cc223dfc5835e789f90ce696cd539eab06c94aaf40e1392a7",
+    "labs/17-language-soc/generate.c": "ccff5a4afaf2d3683ece5abe4b0e2eeb4561922567954bc1ab0a0dcb2b320c3b",
+    "hardware/rtl/generation_soc.sv": "42537ab220c9e42e557f0c88df5c89a8e449fdd69f210d76c89c27ae201bfe02",
+    "hardware/rtl/projection_mmio.sv": "e3e75087af3cf67617808e4b918054738a57d4da00982712d0d1f2088e2c8bee",
+    "hardware/rtl/projection_stream.sv": "18186fb293dcc9ba566b563e20aeda1bcacaef57bac9c73d5e4be5396575925f",
+    "labs/34-closure/run.py": "d6fdee4ab377822abfe023551820cccd192e5fca587bf3fa2655b947c5b1102a",
+    "labs/31-gqa/device.py": "bef5cb55107a86530d0d9e98162437621920ab5e2d2790096022f6230819b71c",
+    "labs/31-gqa/reference.py": "e4e6ffec13be74cd17e244983e3596f638f808b4f5e7193518a5266194234c37",
+    "labs/15-execution-plan/compiler.py": "1c4e815b823de1cf5ef7df5de33a3d77d38da50acb19317968668b7e699b9ee1",
+    "labs/17-language-soc/guest.py": "ae2392ba7e15b4bd34130d062965488800c7341188647f9273e73b6f6ce2c057",
+    "labs/26-postroute/route.py": "1b8e1aa611e5e572e4fedf4808434eacedfe1bab61fb6df22356920e0d34f41d",
+    "labs/26-postroute/summarize.py": "2302d6c2d344563d07bf458f57bfb8a6b197a25b6378caea83fac9e0c401a436",
+    "labs/26-postroute/timing.sdc": "d976aeafb366524e275a1e7e8d1df5d3972c2ffa328275738bac5c4583e8ffc0",
+    "labs/26-postroute/verified-run.json": "ef264e075adb63f5a2444ae76abb8c7f9ed2148670d430609f8abe7616cf7877",
+    "labs/28-folded/reference.sv": "ebcbada64336eafe25636614e070b1b79c303eaa838cc51684d28685e9fc9503",
+    "labs/33-nonlinear/platform_rtl.py": "81380dd4f87ce115e41fb901c81bffcba3264bda5cb027a16ce568db8debcb8f"
+  },
+  "python": "3.11.7",
+  "torch": "2.14.1",
+  "reference_match": true,
+  "status": "passed",
+  "results": {
+    "measured": {
+      "fold": {
+        "design": {
+          "input_hashes": {
+            "timing.sdc": "d976aeafb366524e275a1e7e8d1df5d3972c2ffa328275738bac5c4583e8ffc0",
+            "config.json": "1735a0f59f40059906e83489159d00bc6ac9de4f2b9c85db4665a6974b6d0190",
+            "mac_int8.sv": "0a7f13eb2e9bd075cac9734d141b15e3d1dc40cb36f45320cf6df692e12f57f9",
+            "projection_mmio.sv": "277193be7939762444677e505baf0da86cf35f048d3187139e6739b7ac2f7bca",
+            "projection_stream.sv": "7902041abc6b0046741d533daf6151b9b6f542ee6b9a3ef58c6ffa2401b7d18c"
+          },
+          "librelane": "3.0.17",
+          "pdk": {
+            "open_pdks": "8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+            "magic": "6e83cbe2d3348971c6b4d95b6a28eb28d446a8d2"
+          },
+          "liberty_sha256": {
+            "sky130_fd_sc_hd__tt_025C_1v80.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
+            "sky130_fd_sc_hd__ss_100C_1v60.lib": "9b24f0db3967ac67b4cae1f74bb480fd47922d18d0ed577e3c121739b412c361",
+            "sky130_fd_sc_hd__ff_n40C_1v95.lib": "fb61d91c55a7f85b1989e8149d040b13ba5e7f5478f5bf0c3c16c5da30720139"
+          },
+          "clock_ns": 50,
+          "die_um2": 422500,
+          "stdcell_um2": 101074,
+          "wire_um": 365322,
+          "congestion": {
+            "li1": {
+              "resource": 0,
+              "demand": 0,
+              "usage_percent": 0.0,
+              "overflow": 0
+            },
+            "met1": {
+              "resource": 85002,
+              "demand": 23408,
+              "usage_percent": 27.54,
+              "overflow": 0
+            },
+            "met2": {
+              "resource": 84860,
+              "demand": 23816,
+              "usage_percent": 28.07,
+              "overflow": 0
+            },
+            "met3": {
+              "resource": 60175,
+              "demand": 2376,
+              "usage_percent": 3.95,
+              "overflow": 0
+            },
+            "met4": {
+              "resource": 38244,
+              "demand": 1073,
+              "usage_percent": 2.81,
+              "overflow": 0
+            },
+            "met5": {
+              "resource": 8649,
+              "demand": 19,
+              "usage_percent": 0.22,
+              "overflow": 0
+            },
+            "Total": {
+              "resource": 276930,
+              "demand": 50692,
+              "usage_percent": 18.3,
+              "overflow": 0
+            }
+          },
+          "detailed_route_errors": 0,
+          "timing": {
+            "setup": {
+              "corners_ns": {
+                "nom_tt_025C_1v80": 36.23516522728098,
+                "nom_ss_100C_1v60": 23.16220347746286,
+                "nom_ff_n40C_1v95": 41.28716330126602,
+                "min_tt_025C_1v80": 36.497099708799595,
+                "min_ss_100C_1v60": 23.596925969993556,
+                "min_ff_n40C_1v95": 41.46690219678726,
+                "max_tt_025C_1v80": 35.965446749871965,
+                "max_ss_100C_1v60": 22.728360281592536,
+                "max_ff_n40C_1v95": 41.098560384865486
+              },
+              "worst_corner": "max_ss_100C_1v60",
+              "path": {
+                "slack_ns": 22.728361,
+                "start": "_10827_ (rising edge-triggered flip-flop clocked by clk)",
+                "start_q_net": "array4.row[0]",
+                "end": "_10466_ (rising edge-triggered flip-flop clocked by clk)",
+                "end_q_net": "array4.acc[3][31]"
+              }
+            },
+            "hold": {
+              "corners_ns": {
+                "nom_tt_025C_1v80": 0.44549359906448166,
+                "nom_ss_100C_1v60": 0.5540903448452732,
+                "nom_ff_n40C_1v95": 0.407778045094818,
+                "min_tt_025C_1v80": 0.4649966099338984,
+                "min_ss_100C_1v60": 0.5821802094080524,
+                "min_ff_n40C_1v95": 0.42328391989563013,
+                "max_tt_025C_1v80": 0.41754334505099755,
+                "max_ss_100C_1v60": 0.5138332127446057,
+                "max_ff_n40C_1v95": 0.38566795293409195
+              },
+              "worst_corner": "max_ff_n40C_1v95",
+              "path": {
+                "slack_ns": 0.385668,
+                "start": "access (input port clocked by clk)",
+                "end": "_11140_ (rising edge-triggered flip-flop clocked by clk)",
+                "end_q_net": "state[2]"
+              }
+            }
+          },
+          "hold_repair_margin_ns": {
+            "PL_RESIZER_HOLD_SLACK_MARGIN": 0.4,
+            "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.45
+          },
+          "electrical_limits_met": false,
+          "max_cap_violations": 1,
+          "max_slew_violations": 5,
+          "electrical": {
+            "nom_tt_025C_1v80": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "nom_ss_100C_1v60": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "nom_ff_n40C_1v95": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "min_tt_025C_1v80": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "min_ss_100C_1v60": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "min_ff_n40C_1v95": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "max_tt_025C_1v80": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "max_ss_100C_1v60": {
+              "cap": 1,
+              "slew": 5,
+              "first_violations": [
+                [
+                  "_07980_/Y",
+                  "1.487656",
+                  "1.538980",
+                  "-0.051324"
+                ],
+                [
+                  "_07983_/B",
+                  "1.500000",
+                  "1.539227",
+                  "-0.039227"
+                ],
+                [
+                  "_07984_/A1",
+                  "1.500000",
+                  "1.539227",
+                  "-0.039227"
+                ],
+                [
+                  "_07982_/B",
+                  "1.500000",
+                  "1.539222",
+                  "-0.039222"
+                ],
+                [
+                  "ANTENNA_10/DIODE",
+                  "1.500000",
+                  "1.539222",
+                  "-0.039222"
+                ],
+                [
+                  "_07980_/Y",
+                  "0.063181",
+                  "0.066235",
+                  "-0.003054"
+                ]
+              ]
+            },
+            "max_ff_n40C_1v95": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            }
+          },
+          "repair_sdc": "6068f3a8f5a5760bb97e3f997cb776450c1b8ffc3ab29866397c03006092eb0d"
+        },
+        "request": {
+          "tokens": [
+            101,
+            32,
+            97
+          ],
+          "hashes": [
+            4073159644,
+            677102466,
+            1972695469
+          ],
+          "commands": [
+            272,
+            168,
+            168
+          ],
+          "logits_sha256": "a2be26134ce4e8383ed68e8957f092bf9cfc9da7770a8d4d335c056b0e4ea8ec",
+          "cycles": [
+            6142788,
+            3710574,
+            4082581
+          ],
+          "request_cycles": 13936193,
+          "profile": [],
+          "max_error": 1.9073486328125e-06
+        },
+        "activity": [
+          {
+            "input_toggles": 0.01,
+            "watts": 0.00136573601,
+            "estimate_nJ": 951658.0311204966
+          },
+          {
+            "input_toggles": 0.1,
+            "watts": 0.00151512201,
+            "estimate_nJ": 1055751.6374953964
+          },
+          {
+            "input_toggles": 0.25,
+            "watts": 0.00176294078,
+            "estimate_nJ": 1228434.147882527
+          }
+        ]
+      },
+      "stream": {
+        "design": {
+          "input_hashes": {
+            "timing.sdc": "d976aeafb366524e275a1e7e8d1df5d3972c2ffa328275738bac5c4583e8ffc0",
+            "config.json": "1735a0f59f40059906e83489159d00bc6ac9de4f2b9c85db4665a6974b6d0190",
+            "mac_int8.sv": "0a7f13eb2e9bd075cac9734d141b15e3d1dc40cb36f45320cf6df692e12f57f9",
+            "projection_mmio.sv": "277193be7939762444677e505baf0da86cf35f048d3187139e6739b7ac2f7bca",
+            "projection_stream.sv": "18186fb293dcc9ba566b563e20aeda1bcacaef57bac9c73d5e4be5396575925f"
+          },
+          "librelane": "3.0.17",
+          "pdk": {
+            "open_pdks": "8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+            "magic": "6e83cbe2d3348971c6b4d95b6a28eb28d446a8d2"
+          },
+          "liberty_sha256": {
+            "sky130_fd_sc_hd__tt_025C_1v80.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
+            "sky130_fd_sc_hd__ss_100C_1v60.lib": "9b24f0db3967ac67b4cae1f74bb480fd47922d18d0ed577e3c121739b412c361",
+            "sky130_fd_sc_hd__ff_n40C_1v95.lib": "fb61d91c55a7f85b1989e8149d040b13ba5e7f5478f5bf0c3c16c5da30720139"
+          },
+          "clock_ns": 50,
+          "die_um2": 422500,
+          "stdcell_um2": 167164,
+          "wire_um": 543873,
+          "congestion": {
+            "li1": {
+              "resource": 0,
+              "demand": 0,
+              "usage_percent": 0.0,
+              "overflow": 0
+            },
+            "met1": {
+              "resource": 83617,
+              "demand": 32529,
+              "usage_percent": 38.9,
+              "overflow": 0
+            },
+            "met2": {
+              "resource": 84860,
+              "demand": 34115,
+              "usage_percent": 40.2,
+              "overflow": 0
+            },
+            "met3": {
+              "resource": 60175,
+              "demand": 4100,
+              "usage_percent": 6.81,
+              "overflow": 0
+            },
+            "met4": {
+              "resource": 38244,
+              "demand": 4557,
+              "usage_percent": 11.92,
+              "overflow": 0
+            },
+            "met5": {
+              "resource": 8649,
+              "demand": 0,
+              "usage_percent": 0.0,
+              "overflow": 0
+            },
+            "Total": {
+              "resource": 275545,
+              "demand": 75301,
+              "usage_percent": 27.33,
+              "overflow": 0
+            }
+          },
+          "detailed_route_errors": 0,
+          "timing": {
+            "setup": {
+              "corners_ns": {
+                "nom_tt_025C_1v80": 30.769727192660003,
+                "nom_ss_100C_1v60": 13.165014340196104,
+                "nom_ff_n40C_1v95": 37.64793738874871,
+                "min_tt_025C_1v80": 31.02945899163547,
+                "min_ss_100C_1v60": 13.62857598683009,
+                "min_ff_n40C_1v95": 37.82338815873836,
+                "max_tt_025C_1v80": 30.498992639110117,
+                "max_ss_100C_1v60": 12.681113407175749,
+                "max_ff_n40C_1v95": 37.46179650299722
+              },
+              "worst_corner": "max_ss_100C_1v60",
+              "path": {
+                "slack_ns": 12.681113,
+                "start": "_22107_ (rising edge-triggered flip-flop clocked by clk)",
+                "start_q_net": "array4.activation[19]",
+                "end": "_22480_ (rising edge-triggered flip-flop clocked by clk)",
+                "end_q_net": "array4.acc[10][31]"
+              }
+            },
+            "hold": {
+              "corners_ns": {
+                "nom_tt_025C_1v80": 0.408359468909258,
+                "nom_ss_100C_1v60": 0.516794399679634,
+                "nom_ff_n40C_1v95": 0.3818446777960607,
+                "min_tt_025C_1v80": 0.4233555292827437,
+                "min_ss_100C_1v60": 0.5341656157480256,
+                "min_ff_n40C_1v95": 0.39758547579552755,
+                "max_tt_025C_1v80": 0.384371323426961,
+                "max_ss_100C_1v60": 0.4898523947344785,
+                "max_ff_n40C_1v95": 0.35599546540495
+              },
+              "worst_corner": "max_ff_n40C_1v95",
+              "path": {
+                "slack_ns": 0.355995,
+                "start": "write_en (input port clocked by clk)",
+                "end": "_22876_ (rising edge-triggered flip-flop clocked by clk)",
+                "end_q_net": "state[0]"
+              }
+            }
+          },
+          "hold_repair_margin_ns": {
+            "PL_RESIZER_HOLD_SLACK_MARGIN": 0.4,
+            "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.45
+          },
+          "electrical_limits_met": true,
+          "max_cap_violations": 0,
+          "max_slew_violations": 0,
+          "electrical": {
+            "nom_tt_025C_1v80": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "nom_ss_100C_1v60": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "nom_ff_n40C_1v95": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "min_tt_025C_1v80": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "min_ss_100C_1v60": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "min_ff_n40C_1v95": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "max_tt_025C_1v80": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "max_ss_100C_1v60": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            },
+            "max_ff_n40C_1v95": {
+              "cap": 0,
+              "slew": 0,
+              "first_violations": []
+            }
+          },
+          "repair_sdc": "6068f3a8f5a5760bb97e3f997cb776450c1b8ffc3ab29866397c03006092eb0d"
+        },
+        "request": {
+          "tokens": [
+            101,
+            32,
+            97
+          ],
+          "hashes": [
+            4073159644,
+            677102466,
+            1972695469
+          ],
+          "commands": [
+            272,
+            168,
+            168
+          ],
+          "logits_sha256": "a2be26134ce4e8383ed68e8957f092bf9cfc9da7770a8d4d335c056b0e4ea8ec",
+          "cycles": [
+            6141012,
+            3709470,
+            4081429
+          ],
+          "request_cycles": 13932161,
+          "profile": [],
+          "max_error": 1.9073486328125e-06
+        },
+        "activity": [
+          {
+            "input_toggles": 0.01,
+            "watts": 0.00134689896,
+            "estimate_nJ": 938260.6580726281
+          },
+          {
+            "input_toggles": 0.1,
+            "watts": 0.00138604804,
+            "estimate_nJ": 965532.2223507221
+          },
+          {
+            "input_toggles": 0.25,
+            "watts": 0.00145127741,
+            "estimate_nJ": 1010971.5265891505
+          }
+        ]
+      }
+    },
+    "recipe": {
+      "RSZ_CORNERS": [
+        "max_ss_100C_1v60",
+        "min_ff_n40C_1v95",
+        "nom_tt_025C_1v80"
+      ],
+      "PNR_CORNERS": [
+        "max_ss_100C_1v60",
+        "min_ff_n40C_1v95",
+        "nom_tt_025C_1v80"
+      ],
+      "RUN_POST_GRT_DESIGN_REPAIR": true,
+      "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 40,
+      "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 40,
+      "DESIGN_REPAIR_MAX_CAP_PCT": 40,
+      "DESIGN_REPAIR_MAX_SLEW_PCT": 40
+    },
+    "faults": [
+      {
+        "fault": "ignore slow corner",
+        "detected": "electrical failure"
+      },
+      {
+        "fault": "relax clock",
+        "detected": "constraint change"
+      }
+    ]
+  }
+}

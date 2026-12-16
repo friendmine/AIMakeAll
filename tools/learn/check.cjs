@@ -10,7 +10,7 @@ const data = JSON.parse(
 const {chapters, stages, modules, model} = data;
 assert.equal(stages.length, 9);
 assert.deepEqual(stages.flatMap(s => s.ids).sort(), Object.keys(chapters).sort());
-assert.equal(Object.keys(chapters).length, 76);
+assert.equal(Object.keys(chapters).length, 85);
 assert.ok(Object.keys(modules).length >= 287);
 for (const item of Object.values(modules)) assert.ok(chapters[item.lesson]);
 for (const item of Object.values(chapters)) {
@@ -52,4 +52,4 @@ broken.logits[767] += 0.1;
 assert.throws(() => checkByteModel(broken), /最大误差/);
 broken.gold.integer_hashes[1] ^= 1;
 assert.throws(() => checkByteModel(broken), /第 2 步/);
-console.log("76 lessons, 768 logits, max absolute error", error);
+console.log("85 lessons, 768 logits, max absolute error", error);

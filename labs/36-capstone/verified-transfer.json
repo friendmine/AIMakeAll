@@ -1,0 +1,178 @@
+{
+  "lab": 36,
+  "role": "reference-eb4b8ade7c8c",
+  "seed": 8460,
+  "prompt": "Chip",
+  "freeze": "38209d7813f73a3a17da91980f5a7ac37b5d1c61a4c6c6e308552b271fb842e5",
+  "inputs": {
+    "labs/36-capstone/reference.py": "b7f59a3132d2f4cabbb4b56a63293ac5ab66c138dfa34354e2130c2d8607f389",
+    "tools/learn/solution.py": "43dc95d6fa60bbd05385d9b7e3757db6c0b78a3b2fb55fb151ea0d9fde1970b0",
+    "labs/28-folded/reference.sv": "ebcbada64336eafe25636614e070b1b79c303eaa838cc51684d28685e9fc9503",
+    "labs/29-autodiff/reference.py": "a48ecc3dfb5cd69adf847a314463ffd4cddd24ddef2b7e3a4776af6b66410529",
+    "labs/30-transformer/reference.py": "0c39195bbf5bdd772891ad5291e5e72f3e2fbf6ac8fb8d3a782bb94359a4df14",
+    "labs/31-gqa/reference.py": "e4e6ffec13be74cd17e244983e3596f638f808b4f5e7193518a5266194234c37",
+    "labs/32-compiler/reference.py": "5416c7729371fc6d4cafe11142dafac1ca557f6ced449d50906712ff08b4c30c",
+    "labs/33-nonlinear/reference.py": "87d4cf3f9bc31025539f216570bfe2d2b41b5670fcce71c5eca9929f5f8df4ca",
+    "labs/34-closure/reference.py": "86f150e2dc3de098155fe1faf3d98bc920e903a936f9ee79eeac6cd49dc90b5a",
+    "labs/35-serving/reference.py": "70989435ea629fda389537cd526a12cc77f8f80b80a91d3bde778a49f822b504",
+    "tools/studio.py": "b3f1912472497cef7aca4976e23f09612ad2ca676dd5c9ec4ac1736264ba8590",
+    "models/byte_lm.py": "5127206a0facc6b0f76824d59a2e71512a515242e0948d423e1408ba84198dee",
+    "models/deploy.py": "b086faa7aa51100cc223dfc5835e789f90ce696cd539eab06c94aaf40e1392a7",
+    "labs/17-language-soc/generate.c": "ccff5a4afaf2d3683ece5abe4b0e2eeb4561922567954bc1ab0a0dcb2b320c3b",
+    "hardware/rtl/generation_soc.sv": "42537ab220c9e42e557f0c88df5c89a8e449fdd69f210d76c89c27ae201bfe02",
+    "hardware/rtl/projection_mmio.sv": "e3e75087af3cf67617808e4b918054738a57d4da00982712d0d1f2088e2c8bee",
+    "hardware/rtl/projection_stream.sv": "18186fb293dcc9ba566b563e20aeda1bcacaef57bac9c73d5e4be5396575925f",
+    "labs/36-capstone/run.py": "94ae44302392fa6c649a658d0a705aa21d8c798094bbc4b1014e2bd5dcfd5a6d",
+    "labs/31-gqa/device.py": "bef5cb55107a86530d0d9e98162437621920ab5e2d2790096022f6230819b71c",
+    "labs/27-scheduler/deploy.py": "b99cb8d87bb1317f3dd432acd2f256e87702df2e47f8896794b7da17c0753727",
+    "labs/30-transformer/run.py": "4537011280b9db4c1c069fbc22e92ca95810a3dc81ff26bc868d3b86f670f13e",
+    "labs/10-language-model/train.py": "f6e5b2ff50d57b234afb9431ecc5be7e51a50695cc94923a609f2335cc0c7aed",
+    "labs/33-nonlinear/run.py": "d300d8460d2f864b77cbc506b58024155c249266774f759a4dfd7602612df8cf",
+    "labs/15-execution-plan/compiler.py": "1c4e815b823de1cf5ef7df5de33a3d77d38da50acb19317968668b7e699b9ee1",
+    "labs/17-language-soc/guest.py": "ae2392ba7e15b4bd34130d062965488800c7341188647f9273e73b6f6ce2c057",
+    "labs/34-closure/verified-run.json": "f48403445fffbf3e19b7567e898a82c7fdf7056056833f8f249b1b707f4557a1",
+    "labs/33-nonlinear/platform_rtl.py": "81380dd4f87ce115e41fb901c81bffcba3264bda5cb027a16ce568db8debcb8f",
+    "labs/35-serving/run.py": "8d0e635e56501cb8aa70f5e0d038d90118d2c5e9a064efd61a568f592f69f0f5"
+  },
+  "python": "3.11.7",
+  "torch": "2.14.1",
+  "reference_match": true,
+  "status": "passed",
+  "results": {
+    "choice": "stream",
+    "policy_probes": 12,
+    "rejected": {
+      "fold": [
+        "errors"
+      ]
+    },
+    "budget": {
+      "area": 180000,
+      "cycles": 24000000,
+      "cache": 24576,
+      "test_ppl": 12,
+      "errors": 0,
+      "negative_slack": 0
+    },
+    "limit": 16,
+    "rows": {
+      "stream": {
+        "area": 167164,
+        "cycles": 13494507,
+        "cache": 24576,
+        "test_ppl": 10.350446911804912,
+        "errors": 0,
+        "negative_slack": 0
+      },
+      "fold": {
+        "area": 101074,
+        "cycles": 13494507,
+        "cache": 24576,
+        "test_ppl": 10.350446911804912,
+        "errors": 6,
+        "negative_slack": 0
+      }
+    },
+    "rtl": {
+      "stream": {
+        "tokens": [
+          116,
+          105,
+          111
+        ],
+        "hashes": [
+          69822912,
+          2331372847,
+          876413208
+        ],
+        "commands": [
+          896,
+          320,
+          320
+        ],
+        "logits_sha256": "dd0c7a8e81eb2007fc3e4885a08efebb7e84583a04fc5284fb66ade32b9fe374",
+        "cycles": [
+          7650762,
+          2813756,
+          3029727
+        ],
+        "request_cycles": 13494507,
+        "profile": [],
+        "max_error": 1.9073486328125e-06
+      },
+      "fold": {
+        "tokens": [
+          116,
+          105,
+          111
+        ],
+        "hashes": [
+          69822912,
+          2331372847,
+          876413208
+        ],
+        "commands": [
+          896,
+          320,
+          320
+        ],
+        "logits_sha256": "dd0c7a8e81eb2007fc3e4885a08efebb7e84583a04fc5284fb66ade32b9fe374",
+        "cycles": [
+          7650762,
+          2813756,
+          3029727
+        ],
+        "request_cycles": 13494507,
+        "profile": [],
+        "max_error": 1.9073486328125e-06
+      }
+    },
+    "recipe": {
+      "seed": 1031,
+      "steps": 1000,
+      "corpus": "c00587448220e794a5c8c85ae984767bc24176930e84977d3776e674327e94b9",
+      "loss_every_200": [
+        2.4532530307769775,
+        2.3789258003234863,
+        2.340986967086792,
+        2.231029748916626,
+        2.0844786167144775
+      ],
+      "quality": {
+        "validation": {
+          "target_bytes": 97872,
+          "ppl": 9.678782161460102,
+          "bigram_ppl": 12.23891722843407
+        },
+        "test": {
+          "target_bytes": 8772,
+          "ppl": 10.352981024310674,
+          "bigram_ppl": 13.248682664058817
+        }
+      },
+      "generated": "74696f6e206f6620",
+      "resume": true,
+      "parameters": 32672
+    },
+    "host_peak_KV": 8448,
+    "faults": [
+      {
+        "fault": "packed weight",
+        "detected": "changed payload"
+      },
+      {
+        "fault": "zero area",
+        "detected": "no feasible simulation"
+      }
+    ],
+    "location": [
+      "blocks.0.down",
+      18,
+      38,
+      4
+    ],
+    "bundle": "9938798c1f2bdf08837ffc4521379aaf43d12dd9481f90dbe807483f59ff9058",
+    "payload": "517d2dae8ea050193fb29907299df5baa5f55163edd760a74341b483049b3742",
+    "independent_review": "pending"
+  }
+}

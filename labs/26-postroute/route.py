@@ -12,7 +12,7 @@ ROOT = HERE.parents[1]
 OUT = ROOT / "build/postroute"
 
 
-def route(variant, default_margin=False):
+def route(variant, default_margin=False, repair=None, folded=None):
     out = OUT / variant
     out.mkdir(parents=True, exist_ok=True)
     rtl = ROOT / "hardware/rtl"
@@ -24,6 +24,8 @@ def route(variant, default_margin=False):
             if variant == "word_dma":
                 defines += "`define AIM_WORD_DMA\n"
             source = defines + source
+        if name == "projection_stream" and folded:
+            source = folded.read_text().replace("projection_fold", "projection_stream")
         (out / f"{name}.sv").write_text(source)
     shutil.copyfile(HERE / "timing.sdc", out / "timing.sdc")
     config = dict(
@@ -46,6 +48,11 @@ def route(variant, default_margin=False):
         config.update(
             PL_RESIZER_HOLD_SLACK_MARGIN=0.4, GRT_RESIZER_HOLD_SLACK_MARGIN=0.45
         )
+    if repair:
+        (out / "repair.sdc").write_text((HERE / "timing.sdc").read_text() +
+            "\nset_max_fanout 12 [current_design]\nset_max_transition 0.85 [current_design]\n")
+        config["PNR_SDC_FILE"] = "dir::repair.sdc"
+        config.update(repair)
     (out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     pdk = Path(os.environ.get("PDK_ROOT", Path.home() / "asic-lab/pdks"))
     tool = (
