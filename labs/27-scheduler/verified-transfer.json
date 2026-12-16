@@ -1,0 +1,139 @@
+{
+  "format": "aimakeall.scheduler.v1",
+  "status": "passed",
+  "source_sha256": "eefca104b6dc71a96df22b40c7056cf4c4355bf4db029264fa400c014feab524",
+  "seed": 8427,
+  "inputs": {
+    "tools/learn/scheduling.py": "fccd1d6d759c86b90008507a73fab3c51c694d71075e0fe3606030b075983387",
+    "labs/02-trained-projection/tile_tb.cpp": "99d744dd6dff3b01cfc52c70609f48347606ae885072efb2868f8db6c8a5e68e",
+    "labs/03-rv32-generation/soc_tb.cpp": "fdbfaea47a5d1ec022620574c8916abe834b54ccb28414a1b843c7d134952b5b",
+    "labs/17-language-soc/generate.c": "9692196572d2c52a65fe09aaffe6cbd97d3d181c91b83bc2fcf2b8b2e823e82e",
+    "labs/17-language-soc/guest.py": "ae2392ba7e15b4bd34130d062965488800c7341188647f9273e73b6f6ce2c057",
+    "labs/15-execution-plan/verified-plan-48.json": "c06c10a034a982b8cc59389f8edf4f43a5c6b18885d8b238c3b0ff476fc1da89",
+    "labs/27-scheduler/dispatch.h": "4c57be00154e217dd2fe6bc6231337976e3aca1f07bdc4ff4357975e5304d26f",
+    "labs/27-scheduler/deploy.py": "b99cb8d87bb1317f3dd432acd2f256e87702df2e47f8896794b7da17c0753727",
+    "labs/27-scheduler/faults.py": "22f3ef1455f41c6bd282db1af301e4489b0e45637ec87bc78041f1e1b41624fc",
+    "labs/27-scheduler/run.py": "8a44135d26169f9d7f163831d902eca1677d5b01159868d416312d1acae9a037",
+    "hardware/rtl/projection_tile.sv": "97f404836c40db3cb5ffba58ad88a272074d3c9fc559113a19812e5ae544a52d",
+    "hardware/rtl/mac_int8.sv": "0a7f13eb2e9bd075cac9734d141b15e3d1dc40cb36f45320cf6df692e12f57f9",
+    "hardware/rtl/projection_mmio.sv": "e3e75087af3cf67617808e4b918054738a57d4da00982712d0d1f2088e2c8bee",
+    "hardware/rtl/generation_soc.sv": "3a931de8ebe8188f6863c111b7c5ba3317bfaae3b96c154a008eceb4892ec24d",
+    "hardware/ip/picorv32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "runtime/npu_v0.h": "0f6c3bf87058747ee0f29a484bf5e25402f2f3ea52e1dc9d28e6158fd277de43"
+  },
+  "same_as_solution": false,
+  "run": "transfer-683f25aec899",
+  "array": {
+    "directed": 5,
+    "random": 100,
+    "totals": {
+      "commands": 1828,
+      "cells": 4285,
+      "cycles": 104068,
+      "predicted_no_wait": 63619,
+      "handshake_wait_cycles": 40449,
+      "mac_edges": 14284,
+      "useful_macs": 134637,
+      "input_bytes": 114272,
+      "output_bytes": 68444
+    },
+    "first": {
+      "limit": 13,
+      "shape_mkn": [
+        5,
+        48,
+        31
+      ],
+      "commands": 64,
+      "cells": 155,
+      "cycles": 4756,
+      "predicted_no_wait": 3052,
+      "handshake_wait_cycles": 1704,
+      "mac_edges": 768,
+      "input_bytes": 6144,
+      "local_read_bytes": 6144,
+      "output_bytes": 2480,
+      "useful_macs": 7440
+    },
+    "issues_sha256": "199f2ada0c0fcb37606fe6bb454e16e21c5fdb2505599a58dac93913c083b8d5",
+    "rejected": {
+      "count-only": "coverage · count-only · 预期 64，实际 0",
+      "wrong-offset": "address · wrong-offset cmd[0] · 预期 (39, 1461, 112)，实际 (39, 1462, 112)",
+      "wrong-byte": "packing · wrong-byte cmd[0] B k=39 · 预期 b'\\x170\\xe8\\x00'，实际 b'\\x160\\xe8\\x00'",
+      "overshoot": "shape · overshoot cmd[0] · 预期 (4, 3, 9)，实际 (4, 3, 10)",
+      "repeat": "duplicate · repeat cmd[1] · 预期 '尚未提交'，实际 (0, 28, 39)",
+      "drop": "coverage · drop · 预期 64，实际 63",
+      "merge-plus-one": "merge · merge-plus-one output[0,28] · 预期 -1926，实际 -1925",
+      "bad-return": "partial · bad-return cmd[0] lane=0 · 预期 7318，实际 7319"
+    }
+  },
+  "model_sha256": "1e3c446a14e1773c18739d9f7a8618080c9e8feb9f4bada117e2717dff31940a",
+  "ref_sha256": "59d7ac6e762b205802779b7f14b49b64eebdcd2806f1e78a2f11ed9dd8732db2",
+  "compiler": "riscv64-unknown-elf-gcc (g1b306039a) 15.1.0",
+  "verilator": "Verilator 5.044 2026-01-01 rev vUNKNOWN-built20260101",
+  "python": "3.11.7",
+  "generation": [
+    {
+      "prompt_hex": "43686970",
+      "limit": 17,
+      "tokens": [
+        112,
+        114,
+        101
+      ],
+      "integer_hashes": [
+        1728420939,
+        2023288408,
+        3989841043
+      ],
+      "matched_scores": 768,
+      "steps": [
+        {
+          "commands": 1024,
+          "read_beats": 81920,
+          "partials": 4096,
+          "stalls": 2080,
+          "busy_cycles": 138272,
+          "cycles": 13925314
+        },
+        {
+          "commands": 352,
+          "read_beats": 28160,
+          "partials": 1408,
+          "stalls": 647,
+          "busy_cycles": 47463,
+          "cycles": 4525065
+        },
+        {
+          "commands": 352,
+          "read_beats": 28160,
+          "partials": 1408,
+          "stalls": 608,
+          "busy_cycles": 47424,
+          "cycles": 4608770
+        }
+      ],
+      "cpu_cycles": [
+        16325625,
+        5355584,
+        5439289
+      ],
+      "cpu_request": 27120760,
+      "npu_request": 23059411,
+      "schedule_sha256": "73df0dde61c9d62a2fd28b98429415dae7c3b0e9134a4ef2ef85c46479483ae6",
+      "elf_sha256": "f67686c762959902bb75fd43bf17116bc1313b4793b67377eed6c09d46a925c7",
+      "addresses": {
+        "activation": 2147578148,
+        "blob": 2147502836,
+        "target27": 2147578212
+      },
+      "traces": {
+        "mmio": "8770928d5a0e2f6ebd4cd500da3b90f77621e70be45562596cbbe6df9284d523",
+        "dma": "7221bbdd151cfd82213a4a825b89c727431f7dbfad7b3ba60d4c11fcc9f9f053",
+        "counters": "cf3ec87db05c3ddf8d0816f287ea2f98507f352221aebc62d41197dc04de33e3",
+        "uart": "e8d0d9727da43339f5a9a537d8d9bf29f253d656f2c5b906ed90b9f77af381f8"
+      },
+      "logits_sha256": "d24c05a0d4dc17472d7589f499a24745341cbf4438d70ac2e8f45841461ba8e7"
+    }
+  ]
+}

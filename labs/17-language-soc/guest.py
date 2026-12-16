@@ -71,7 +71,8 @@ def build_firmware(out, plan, content, extra_cflags=()):
     return build(out, HERE / "generate.c", extra_cflags)
 
 
-def inspect(out, elf, image, prompt, steps, device, backend, rtl=None, stack_top=None):
+def inspect(out, elf, image, prompt, steps, device, backend, rtl=None, stack_top=None,
+            dma_trace=False):
     out.mkdir(parents=True, exist_ok=True)
     request = bytes([int(device), len(prompt), steps]) + prompt
     counts, bus = out / "counters", out / "mmio"
@@ -120,6 +121,8 @@ def inspect(out, elf, image, prompt, steps, device, backend, rtl=None, stack_top
             "4",
         ]
     env = os.environ.copy()
+    if dma_trace:
+        env["AIM_DMA_TRACE"] = str(out / "dma")
     if stack_top is not None:
         env["AIM_RTL_STACK_TOP"] = hex(stack_top)
     result = subprocess.run(cmd, stdout=subprocess.PIPE, timeout=600, env=env)

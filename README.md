@@ -8,7 +8,7 @@
 
 **02 · 1216 → 960 拍**，固定权重，改为同拍读取激活与权重。**03 · `2 → 5 → 6 → EOS`**，两端各执行 40 条投影命令，256 个整数逐项吻合。[投影周期对照](labs/02-trained-projection/README.md#第三步--读懂两次取舍) · [固件执行路径](docs/images/generation-path.svg) · [实测报告](labs/03-rv32-generation/verified-run.json) · [串口原始记录](labs/03-rv32-generation/sample-0.uart)
 
-[第一课](#从一个乘加到一次生成)　·　[自学与编程](#从自测到独立实现)　·　[27 个实验怎么学](#课程路线)　·　[知识覆盖图](#知识覆盖图)　·　[按本机环境选入口](#按本机环境选实验)　·　[独立毕业题](labs/24-design-challenge/exam.md)　·　[参考材料](#参考材料)
+[第一课](#从一个乘加到一次生成)　·　[自学与编程](#从自测到独立实现)　·　[28 个实验怎么学](#课程路线)　·　[知识覆盖图](#知识覆盖图)　·　[按本机环境选入口](#按本机环境选实验)　·　[独立毕业题](labs/24-design-challenge/exam.md)　·　[参考材料](#参考材料)
 
 ## 从一个乘加到一次生成
 
@@ -24,17 +24,17 @@ make demo
 
 | 现在想做什么 | 从这里开始 | 怎样检查自己 |
 | --- | --- | --- |
-| 找出基础缺口 | [18 个领域的第一课](docs/learn/FOUNDATIONS.md) | 离线页先做 18 题入学自测，按错题回看推导。75 节共 150 题，七天后可复习，记录可导出 |
+| 找出基础缺口 | [18 个领域的第一课](docs/learn/FOUNDATIONS.md) | 离线页先做 18 题入学自测，按错题回看推导。76 节共 152 题，七天后可复习，记录可导出 |
 | 理解一次真实生成 | [从 Th 到 e](docs/learn/BYTE.md) | 逐步查看两层四头的注意力、九个投影、KV、分数与部分和。网页自检使用实验 17 冻结样本，命令数按形状推算 |
 | 自己写出关键部分 | [七个编程任务](docs/learn/README.md#七个编程任务) | `make practice` 创建个人副本，`make grade` 检查边界、梯度和新数据，`make grade-rtl` 让参考阵列仿真核对自己的投影 |
 | 让自己修好的电路跑模型 | [乘加电路排错](docs/learn/README.md#把自己的电路装进阵列) | 在个人副本定位三处故障，运行 `make grade-chip` 检查全部输入对，再把修好的 16 个乘加单元接入阵列，核对自训分类头的 144 个整数 |
-| 证明能换题独立做 | [27 份迁移练习](docs/learn/PRACTICE.md) · [30 个专题切入点](docs/learn/DEEPER.md) | 在「我的记录」中换一组数据复测九个阶段。再交自己的代码和错误轨迹，由评审人更换预算、输入与故障。个人毕业考核待真人验证 |
+| 证明能换题独立做 | [28 份迁移练习](docs/learn/PRACTICE.md) · [30 个专题切入点](docs/learn/DEEPER.md) | 在「我的记录」中换一组数据复测九个阶段。再交自己的代码和错误轨迹，由评审人更换预算、输入与故障。个人毕业考核待真人验证 |
 
 离线学习页的 287 条索引来自项目的课程表，可以按术语、书名缩写或模块编号检索。各模块的原始交付与验收条件随索引展示，实施状态见[课程状态总表](docs/CURRICULUM.md#课程状态总表)。
 
 ## 课程路线
 
-00–26 均有作者运行记录。第一次学习建议沿 00–19 建立芯片、模型、推理三项基础。20–23 是系统与应用选修；准备做综合设计时可从 19 直接进入 24。24 与 25 可并行，26 使用 24 选出的 RTL。[课程状态总表](docs/CURRICULUM.md#课程状态总表) · [实施顺序](docs/ROADMAP.md)
+00–27 均有作者运行记录。28–36 已列入[独立设计阶段](docs/ROADMAP.md#独立设计与迁移)，尚未实施。第一次学习建议沿 00–19 建立芯片、模型、推理三项基础。20–23 是系统与应用选修；准备做综合设计时可从 19 直接进入 24。24 与 25 可并行，26 使用 24 选出的 RTL。[课程状态总表](docs/CURRICULUM.md#课程状态总表) · [实施顺序](docs/ROADMAP.md)
 
 | 单元 | 要解决的问题 | 实验与阶段交付 |
 | --- | --- | --- |
@@ -45,6 +45,23 @@ make demo
 | 编译与整机推理 · 15–19 | 怎样把一个检查点变成设备识别的九个投影？换一档内存预算，原先的方案还合适吗？ | [15 执行计划](labs/15-execution-plan/README.md) → [16 KV 缓存](labs/16-kv-cache/README.md) → [17 整机生成](labs/17-language-soc/README.md) → [18 联合选型](labs/18-joint-selection/README.md) → [19 迁移诊断](labs/19-transfer/README.md)。交模型包、逐步分数和首处分歧的位置。 |
 | 系统与应用 · 20–23 | 模型如何选择工具？同一投影经过 Linux 驱动、网络或扩展内存后，多了哪些开销？ | [20 单次工具调用](labs/20-tool-agent/README.md) · [21 Linux PCIe 驱动](labs/21-linux-driver/README.md) · [22 双虚拟机 TCP](labs/22-network-pcie/README.md) · [23 CXL Type 3 放置](labs/23-cxl-placement/README.md)。交工具返回值、往返计时或权重与 KV 的搬运字节数。 |
 | 独立设计 · 24–26 | 访存少了，整机能快多少？改变训练目标后谁受益？胜出电路布线后还满足约束吗？ | [24 整机瓶颈](labs/24-design-challenge/README.md) · [25 中文语料消融](labs/25-model-study/README.md) · [26 布线后时序](labs/26-postroute/README.md)。交开发集上冻结的设计选择、确认结果与物理代价。 |
+| 个人调度 · 27 | 一条命令从哪里来，返回的部分和去了哪里？ | [27 分块调度器](labs/27-scheduler/README.md) · [独立迁移考核](labs/27-scheduler/exam.md)。交自己的调度程序、逐条命令、首个错误与整机记录。 |
+| 后续规划 · 28–36 | 面对新需求，怎样独立设计第二套系统？ | [第二套 NPU、自研训练框架、GQA、编译、加速、物理收敛、并发推理与毕业设计](docs/ROADMAP.md#独立设计与迁移)。九项均为规划。 |
+
+## 实验 27 · 让自己的命令驱动阵列
+
+`make practice` 创建个人副本，完成 `labs/my_solutions.py` 中的 `project(rows, weights, limit, issue)`。先用 `make lab27-soft` 检查打包与部分和合并，再用 `make lab27-tiles` 驱动 RTL，最后用 `make lab27` 将本人发出的命令编入实验 17 的 RV32 固件。旧版三参数作业需要按[空白接口](tools/learn/starter.py)补上 `issue`。教师复现单独使用 `make lab27-reference`。
+
+| 同一模型与提示 Th | 每段最多 32 项 | 每段最多 13 项 |
+| --- | ---: | ---: |
+| 首步 / 后两步命令 | 304 / 184 / 184 | 848 / 520 / 520 |
+| 成功的 DMA 读事务 | 102,400 | 102,400 |
+| 部分和写回次数 | 2,688 | 7,552 |
+| 完整请求周期 | **15,070,329** | **15,487,017** |
+
+两档均生成 `e`、空格、`a`，同 ELF 的 CPU 路径均为 18,296,030 拍。减小分段上限后读取量不变，多出的命令与部分和让整机多花 **416,688 拍**。两档各 768 个分数与标量路径逐位相同，与实验 17 冻结参考的最大绝对误差约 1.91×10⁻⁶。
+
+**个人验收**需要通过 5 个定向与 100 个随机形状，逐条核对命令、输入字、返回值与合并，拦截八种故障，再用新提示复验。作者基线共 1,905 条阵列命令、4,632 个正确整数。选型题还要处理两个模型都能入选时的最快方案。独立真人考核待执行。[原理与实测](labs/27-scheduler/README.md) · [原始报告](labs/27-scheduler/verified-run.json) · [验收记录](docs/VALIDATION.md#实验-27-个人调度器)
 
 ## 样课 · 第五个符号值多少拍
 
@@ -72,7 +89,7 @@ make demo
 
 [![芯片与 AI 的知识全景，含三项能力的数据流、18 个领域、27 个实验及验收边界](docs/images/knowledge-atlas.png)](docs/images/knowledge-atlas.svg)
 
-图中的十八个领域可以按问题查阅。编号实验已有作者实测；LFS、因果推断、多模态等专题按课程节点逐章交付。[领域索引](docs/KNOWLEDGE_COVERAGE.md) · [单层算术与系统扩展图](docs/images/knowledge-coverage-v9.png) · [实验 09–23](docs/EXPERIMENTS_09_23.md) · [里程碑与毕业题](docs/ROADMAP.md)
+原图展示 00–26。新阶段见[27–36 的依赖与交付](docs/PROJECT_MAP.md#个人设计阶段)。00–27 已有作者实测；LFS、因果推断、多模态等专题按课程节点逐章交付。[领域索引](docs/KNOWLEDGE_COVERAGE.md) · [单层算术与系统扩展图](docs/images/knowledge-coverage-v9.png) · [实验 09–23](docs/EXPERIMENTS_09_23.md) · [里程碑与毕业题](docs/ROADMAP.md)
 
 按计划推进时，可以查看十组深化实验、十条补全路线和六项跨层补强各自的交付物与验收条件。[课程目录](docs/CURRICULUM.md) · [全景规划](docs/PROJECT_MAP.md) · [十条补全路线](docs/CHIP_AI_COMPLETENESS.md) · [六项跨层补强](docs/CHIP_AI_COMPLETENESS.md#六项跨层补强)
 
@@ -108,6 +125,7 @@ make demo
 | CPU 版 PyTorch、Verilator、C++、课程版 QEMU 构建环境；21–22 另需 Go 和 Alpine 镜像 | [21–23 · Linux、网络与 CXL](docs/EXPERIMENTS_09_23.md#复现环境) · `make lab21`、`make lab22`、`make lab23` | 21–22 在 Linux 客体中提交和传输投影；23 用 QEMU qtest 检查内存放置 |
 | 与实验 04 相同 | [24 · 整机设计取舍](labs/24-design-challenge/README.md) · `make lab24` · [25 · 中文模型研究](labs/25-model-study/README.md) · `make lab25` | 在三种提示长度上比较四个设计，再用另一份语料做三种子的等预算消融 |
 | LibreLane 3、OpenROAD、Sky130A PDK 与 HD 单元库 | [26 · 布线后对照](labs/26-postroute/README.md) · `make lab26` | 在同一版图预算下比较两块 NPU 的面积、拥塞和提取寄生后的时序 |
+| Verilator、C++，整机再加 RV32IM 工具链和 newlib/libm | [27 · 个人调度器](labs/27-scheduler/README.md) · `make lab27-tiles`、`make lab27` | 从个人打包字到真实总线写回。用冻结模型，无需重训 |
 
 - **软件起步**　`make test` 运行 Python 回归，部分用例需要宿主 C 编译器。`make connections` 运行梯度核对、编码、链路与助手纠错练习。[实验 01 手册](labs/01-linear257/README.md)
 - **仿真与综合**　有 Verilator 和 C++ 编译器时，可用 `make rtl-test` 核验实验 00 的单个乘加器。有 Yosys 时，`make projection-synth` 可综合实验 02 的两种局部存储配置。`make eda-doctor` 可盘点已有工具。[本地 EDA 环境](docs/LOCAL_EDA_ENVIRONMENT.md) · [重复工具的统一方案](docs/EDA_TOOLCHAIN_CONSOLIDATION.md)

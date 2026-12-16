@@ -117,7 +117,8 @@ struct Bench {
             ++cycles;
         }
         require(dut.cmd_ready && words == 2*k && reads == (streaming ? 0 : 2*k) && macs == k, "transaction count mismatch");
-        std::cout << cycles << ' ' << reads << ' ' << macs << ' ' << waits << '\n';
+        // A live scheduler waits for each partial before issuing its next command.
+        std::cout << cycles << ' ' << reads << ' ' << macs << ' ' << waits << std::endl;
     }
 };
 

@@ -20,7 +20,7 @@ LAB_DOMAINS = [
     "08 10 11", "09 10 17", "08 10 11", "01 09 10", "09 10", "02 04 08",
     "16 17", "04 16 18", "02 03 08", "10 11", "07 10 11 18", "04 09 11",
     "08 11 17", "09 12", "05 06 07 14", "05 13 14", "04 05 15", "04 11 18",
-    "01 09 10", "04 16 17",
+    "01 09 10", "04 16 17", "04 07 08 11 17",
 ]
 DOMAINS = {
     "01": "MATH SIG LIMIT CAUSE", "02": "AL SELECT", "03": "CS SW PERF",
@@ -43,7 +43,7 @@ SOURCES = {
     "../models/README": "LLMFS", "CURRICULUM": "AI",
 }
 MAKES = ("demo linear projection-rtl generation performance prepack model-switch "
-         "fused-qkv byte-transfer").split() + [f"lab{i:02}" for i in range(9, 27)]
+         "fused-qkv byte-transfer").split() + [f"lab{i:02}" for i in range(9, 28)]
 # The curriculum's AI00–16 are syllabus units, distinct from experiment numbers.
 AI_LESSONS = "L00 L13 L03 L02 L13 L03 L03 L04 L08 L10 L10 L16 L07 L17 L20 L20 L24".split()
 
@@ -56,7 +56,7 @@ def rows(text):
 
 def lessons():
     result = {}
-    for file, kind, count in (("FOUNDATIONS", "基础", 18), ("PRACTICE", "实验", 27),
+    for file, kind, count in (("FOUNDATIONS", "基础", 18), ("PRACTICE", "实验", 28),
                               ("DEEPER", "专题", 30)):
         chapters = (BOOK / f"{file}.md").read_text().split("\n## ")[1:]
         if len(chapters) != count:
@@ -142,6 +142,9 @@ def build_data():
                           ["验证代码" if not i else "原始记录",
                            report if not i else str(folder.relative_to(ROOT) / report)]]
         lab["command"] = "make " + MAKES[i]
+        if i == 27:
+            lab["sources"].extend([["空白作业", "tools/learn/starter.py"],
+                                   ["迁移考核", str(folder.relative_to(ROOT) / "exam.md")]])
         if not re.search("^" + re.escape(MAKES[i]) + ":", makefile, re.M):
             raise ValueError(lab["command"])
         for _, path in lab["sources"]:

@@ -1,0 +1,265 @@
+{
+  "format": "aimakeall.scheduler.v1",
+  "status": "passed",
+  "source_sha256": "43dc95d6fa60bbd05385d9b7e3757db6c0b78a3b2fb55fb151ea0d9fde1970b0",
+  "seed": 2701,
+  "inputs": {
+    "tools/learn/scheduling.py": "fccd1d6d759c86b90008507a73fab3c51c694d71075e0fe3606030b075983387",
+    "labs/02-trained-projection/tile_tb.cpp": "99d744dd6dff3b01cfc52c70609f48347606ae885072efb2868f8db6c8a5e68e",
+    "labs/03-rv32-generation/soc_tb.cpp": "fdbfaea47a5d1ec022620574c8916abe834b54ccb28414a1b843c7d134952b5b",
+    "labs/17-language-soc/generate.c": "9692196572d2c52a65fe09aaffe6cbd97d3d181c91b83bc2fcf2b8b2e823e82e",
+    "labs/17-language-soc/guest.py": "ae2392ba7e15b4bd34130d062965488800c7341188647f9273e73b6f6ce2c057",
+    "labs/15-execution-plan/verified-plan-48.json": "c06c10a034a982b8cc59389f8edf4f43a5c6b18885d8b238c3b0ff476fc1da89",
+    "labs/27-scheduler/dispatch.h": "4c57be00154e217dd2fe6bc6231337976e3aca1f07bdc4ff4357975e5304d26f",
+    "labs/27-scheduler/deploy.py": "b99cb8d87bb1317f3dd432acd2f256e87702df2e47f8896794b7da17c0753727",
+    "labs/27-scheduler/faults.py": "22f3ef1455f41c6bd282db1af301e4489b0e45637ec87bc78041f1e1b41624fc",
+    "labs/27-scheduler/run.py": "8a44135d26169f9d7f163831d902eca1677d5b01159868d416312d1acae9a037",
+    "hardware/rtl/projection_tile.sv": "97f404836c40db3cb5ffba58ad88a272074d3c9fc559113a19812e5ae544a52d",
+    "hardware/rtl/mac_int8.sv": "0a7f13eb2e9bd075cac9734d141b15e3d1dc40cb36f45320cf6df692e12f57f9",
+    "hardware/rtl/projection_mmio.sv": "e3e75087af3cf67617808e4b918054738a57d4da00982712d0d1f2088e2c8bee",
+    "hardware/rtl/generation_soc.sv": "3a931de8ebe8188f6863c111b7c5ba3317bfaae3b96c154a008eceb4892ec24d",
+    "hardware/ip/picorv32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "runtime/npu_v0.h": "0f6c3bf87058747ee0f29a484bf5e25402f2f3ea52e1dc9d28e6158fd277de43"
+  },
+  "same_as_solution": true,
+  "run": "public",
+  "array": {
+    "directed": 5,
+    "random": 100,
+    "totals": {
+      "commands": 1905,
+      "cells": 4632,
+      "cycles": 111915,
+      "predicted_no_wait": 68926,
+      "handshake_wait_cycles": 42989,
+      "mac_edges": 15734,
+      "useful_macs": 154938,
+      "input_bytes": 125872,
+      "output_bytes": 71656
+    },
+    "first": {
+      "limit": 13,
+      "shape_mkn": [
+        5,
+        48,
+        31
+      ],
+      "commands": 64,
+      "cells": 155,
+      "cycles": 4756,
+      "predicted_no_wait": 3052,
+      "handshake_wait_cycles": 1704,
+      "mac_edges": 768,
+      "input_bytes": 6144,
+      "local_read_bytes": 6144,
+      "output_bytes": 2480,
+      "useful_macs": 7440
+    },
+    "issues_sha256": "ad292ca8dee24b9a1f8e1be51f45998f5edb6181876f09914b1bd685fcc6bef7",
+    "rejected": {
+      "count-only": "coverage · count-only · 预期 64，实际 0",
+      "wrong-offset": "address · wrong-offset cmd[0] · 预期 (0, 0, 0)，实际 (0, 1, 0)",
+      "wrong-byte": "packing · wrong-byte cmd[0] B k=0 · 预期 b'\\x7f\\xcbF\\xad'，实际 b'~\\xcbF\\xad'",
+      "overshoot": "shape · overshoot cmd[0] · 预期 (4, 4, 13)，实际 (4, 4, 14)",
+      "repeat": "duplicate · repeat cmd[1] · 预期 '尚未提交'，实际 (0, 0, 0)",
+      "drop": "coverage · drop · 预期 64，实际 63",
+      "merge-plus-one": "merge · merge-plus-one output[0,0] · 预期 -28557，实际 -28556",
+      "bad-return": "partial · bad-return cmd[0] lane=0 · 预期 29946，实际 29947"
+    }
+  },
+  "model_sha256": "1e3c446a14e1773c18739d9f7a8618080c9e8feb9f4bada117e2717dff31940a",
+  "ref_sha256": "59d7ac6e762b205802779b7f14b49b64eebdcd2806f1e78a2f11ed9dd8732db2",
+  "compiler": "riscv64-unknown-elf-gcc (g1b306039a) 15.1.0",
+  "verilator": "Verilator 5.044 2026-01-01 rev vUNKNOWN-built20260101",
+  "python": "3.11.7",
+  "generation": [
+    {
+      "prompt_hex": "5468",
+      "limit": 32,
+      "tokens": [
+        101,
+        32,
+        97
+      ],
+      "integer_hashes": [
+        3998940074,
+        74915630,
+        39590556
+      ],
+      "matched_scores": 768,
+      "steps": [
+        {
+          "commands": 304,
+          "read_beats": 46080,
+          "partials": 1216,
+          "stalls": 660,
+          "busy_cycles": 75908,
+          "cycles": 6890591
+        },
+        {
+          "commands": 184,
+          "read_beats": 28160,
+          "partials": 736,
+          "stalls": 384,
+          "busy_cycles": 46360,
+          "cycles": 3935337
+        },
+        {
+          "commands": 184,
+          "read_beats": 28160,
+          "partials": 736,
+          "stalls": 403,
+          "busy_cycles": 46379,
+          "cycles": 4244139
+        }
+      ],
+      "cpu_cycles": [
+        8338758,
+        4824104,
+        5132906
+      ],
+      "cpu_request": 18296030,
+      "npu_request": 15070329,
+      "schedule_sha256": "5088c5136f6e3826dc69517cd4f121f4773fa1023a555ca6d7e3080d9099040c",
+      "elf_sha256": "db1ad9dc02cbbfcd14c4ce172d33bc96266bcbb7be81a77abe9cb379be5795fa",
+      "addresses": {
+        "activation": 2147578148,
+        "blob": 2147500820,
+        "target27": 2147578212
+      },
+      "traces": {
+        "mmio": "969edd3567b7e93f00a9a889dc070dd3d7126b6e9a6371cd56e568d269b7226d",
+        "dma": "7fb62268f427d829aa1184896b9e142f4b9658892cc6b3c52cebeb121a103d2f",
+        "counters": "ab248335a37c63d3698b1b3f9047e95614301c134841224d56d772108b33271d",
+        "uart": "6836557b9e9834ee76ac9d72fc43da6cd3f9f6c1c3010b089b2a806143405cd6"
+      },
+      "logits_sha256": "5a9be1ccd2e039b04c8d8c63d5b084e0bac02b00597c671f8e99771d3bc0d476",
+      "max_abs_error": 1.9073486328125e-06
+    },
+    {
+      "prompt_hex": "5468",
+      "limit": 13,
+      "tokens": [
+        101,
+        32,
+        97
+      ],
+      "integer_hashes": [
+        3998940074,
+        74915630,
+        39590556
+      ],
+      "matched_scores": 768,
+      "steps": [
+        {
+          "commands": 848,
+          "read_beats": 46080,
+          "partials": 3392,
+          "stalls": 1578,
+          "busy_cycles": 79546,
+          "cycles": 7077119
+        },
+        {
+          "commands": 520,
+          "read_beats": 28160,
+          "partials": 2080,
+          "stalls": 985,
+          "busy_cycles": 48641,
+          "cycles": 4050441
+        },
+        {
+          "commands": 520,
+          "read_beats": 28160,
+          "partials": 2080,
+          "stalls": 983,
+          "busy_cycles": 48639,
+          "cycles": 4359195
+        }
+      ],
+      "cpu_cycles": [
+        8338758,
+        4824104,
+        5132906
+      ],
+      "cpu_request": 18296030,
+      "npu_request": 15487017,
+      "schedule_sha256": "0733e065325d07e7bf7db1c0caf89629ad2062b8cbe5a116f7f607315f94e252",
+      "elf_sha256": "4b52ac483f6911fab058161404f5b9e6be8a1d4c0ae9b7c47b530e206fcb17fe",
+      "addresses": {
+        "activation": 2147582244,
+        "blob": 2147504852,
+        "target27": 2147582308
+      },
+      "traces": {
+        "mmio": "55caa4b861d0236d99bc83b93e288bd67e7d1e8c1a9fd4abb7a76394db2d5092",
+        "dma": "0a1e55b9f008d74ce22d527628c8a67bcadb8bd4614cd7828d8e4b7f3b8c29ca",
+        "counters": "58333950be0fdd30522b81e9f21fd5dc5f8870224a486eb235647a2c6847de91",
+        "uart": "929f01dd0565a35d195ac8838eb680a0057d684a3eae6b2be46fe7d126a542a2"
+      },
+      "logits_sha256": "5a9be1ccd2e039b04c8d8c63d5b084e0bac02b00597c671f8e99771d3bc0d476",
+      "max_abs_error": 1.9073486328125e-06
+    },
+    {
+      "prompt_hex": "576520",
+      "limit": 13,
+      "tokens": [
+        97,
+        32,
+        115
+      ],
+      "integer_hashes": [
+        3815317534,
+        753243094,
+        147253074
+      ],
+      "matched_scores": 768,
+      "steps": [
+        {
+          "commands": 1176,
+          "read_beats": 64000,
+          "partials": 4704,
+          "stalls": 2229,
+          "busy_cycles": 110509,
+          "cycles": 10403111
+        },
+        {
+          "commands": 520,
+          "read_beats": 28160,
+          "partials": 2080,
+          "stalls": 981,
+          "busy_cycles": 48637,
+          "cycles": 4307538
+        },
+        {
+          "commands": 520,
+          "read_beats": 28160,
+          "partials": 2080,
+          "stalls": 960,
+          "busy_cycles": 48616,
+          "cycles": 4648358
+        }
+      ],
+      "cpu_cycles": [
+        12152870,
+        5081233,
+        5422005
+      ],
+      "cpu_request": 22656370,
+      "npu_request": 19359269,
+      "schedule_sha256": "0733e065325d07e7bf7db1c0caf89629ad2062b8cbe5a116f7f607315f94e252",
+      "elf_sha256": "4b52ac483f6911fab058161404f5b9e6be8a1d4c0ae9b7c47b530e206fcb17fe",
+      "addresses": {
+        "activation": 2147582244,
+        "blob": 2147504852,
+        "target27": 2147582308
+      },
+      "traces": {
+        "mmio": "4bd13a8475cc3eb8ff6419ad096398f5a67b0d9d1d22b64577ed57ed39cb23fc",
+        "dma": "1f43ceca7c16608436e37132ef21d973aabbc7a1f511261244bb5358d7f1ce24",
+        "counters": "5aefbbdcae89960d667c40b11c2b01bf5f72bd0526de20db17f0710d81c148a6",
+        "uart": "2dd81d53b4da6d5c87a494636a3849ad754b1664426ca05547da8f7d7fc0dd2d"
+      },
+      "logits_sha256": "6dfba3bf1e330e363511d7c9638d97a47cfb6a6bb8d0b6103d08cdf6487541da"
+    }
+  ]
+}

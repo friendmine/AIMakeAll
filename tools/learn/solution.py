@@ -50,19 +50,27 @@ def quantize(row):
     return [max(-127, min(127, round(v / scale))) for v in row], scale
 
 
-def project(rows, weights, limit):
+def project(rows, weights, limit, issue):
+    def pack(matrix, start, size, k):
+        return sum((matrix[start + t][k] & 255) << (8*t) for t in range(size))
+
+    m, n, k = len(rows), len(weights), len(rows[0])
     result = [[0] * len(weights) for _ in rows]
     commands = 0
-    for i in range(0, len(rows), 4):
-        for j in range(0, len(weights), 4):
-            for first in range(0, len(rows[0]), limit):
+    for i in range(0, m, 4):
+        r = min(4, m-i)
+        for j in range(0, n, 4):
+            c = min(4, n-j)
+            for p in range(0, k, limit):
+                d = min(limit, k-p)
+                offsets = (i*k+p, j*k+p*c, 4*(i*n+j))
+                words = [(pack(rows, i, r, t), pack(weights, j, c, t))
+                         for t in range(p, p+d)]
+                partial = issue((i, j, p, r, c, d, *offsets), words)
                 commands += 1
-                for r in range(i, min(i + 4, len(rows))):
-                    for c in range(j, min(j + 4, len(weights))):
-                        acc = result[r][c]
-                        for k in range(first, min(first + limit, len(rows[0]))):
-                            acc = mac(acc, rows[r][k], weights[c][k])
-                        result[r][c] = acc
+                for lane, value in enumerate(partial):
+                    row, col = i + lane // c, j + lane % c
+                    result[row][col] = wrap_int32(result[row][col] + value)
     return result, commands
 
 

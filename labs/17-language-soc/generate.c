@@ -31,6 +31,10 @@ static inline __attribute__((always_inline)) float quantize_activation(const flo
     return sx;
 }
 
+#ifdef AIM_STUDENT_PLAN
+#include "../27-scheduler/dispatch.h"
+#endif
+
 static void linear_plan(unsigned opid, const float *x, float *out)
 {
     const struct op *p = &ops[opid];
@@ -39,6 +43,12 @@ static void linear_plan(unsigned opid, const float *x, float *out)
     const float *bias = (const float *)(blob + p->bias);
     PROFILE_START(linear_begin);
     float sx = quantize_activation(x, activation, p->k);
+#ifdef AIM_STUDENT_PLAN
+    if (device) {
+        scheduled_projection(opid, w, sc, bias, sx, out);
+        return;
+    }
+#endif
     for (unsigned j = 0; j < p->n; j += 4) {
         int32_t acc[4] = {0};
         for (unsigned first = 0; first < p->k; first += p->limit) {

@@ -41,11 +41,14 @@ def quantize(row):
     raise NotImplementedError
 
 
-def project(rows, weights, limit):
-    """L12。X[M,K] 与 W[N,K] 都是 INT8，返回 M×N 整数列表及命令数。
+def project(rows, weights, limit, issue):
+    """L12 / L27。X[M,K] 与 W[N,K] 为 INT8，返回 (M×N 整数列表, 命令数)。
 
-    每块至多 4 行 4 列，K 每段最多 limit 项（1..32）。使用 mac 累加每个
-    输出的所有 K 段，计入非整除尾块。返回 (matrix, commands)。
+    每块最多 4 行 4 列，每段至多 limit 项（1..32），仅尾块可不满。
+    调用 issue((i,j,p,r,c,d,a,b,z), words) 获取 r*c 个行优先部分和。
+    i,j,p 为行、列、归约起点，r,c,d 是有效长度。a,b,z 是三个字节偏移。
+    words 是 d 对 (A字, B字)，每字四路补码，低位为第 0 路，空路补 0。
+    逐项合并 issue 返回的所有部分和。详见 labs/27-scheduler/README.md。
     """
     raise NotImplementedError
 

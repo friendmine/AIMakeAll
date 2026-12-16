@@ -36,4 +36,4 @@ jobs:
           tar -xzf rv32.tar.gz --strip-components=1 -C rv32-toolchain
           echo "RISCV_CC=$PWD/rv32-toolchain/bin/riscv-none-elf-gcc" >> "$GITHUB_ENV"
       - name: Run whole-model inference and DMA boundary cases
-        run: make language-ci word-dma-test
+        run: make language-ci word-dma-test lab27-reference

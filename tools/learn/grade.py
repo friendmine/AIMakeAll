@@ -14,9 +14,9 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 WORK = ROOT / "labs/my_solutions.py"
-sys.path[:0] = [str(ROOT), str(ROOT / "labs/02-trained-projection")]
-from reference.int8 import matmul_int8, wrap_int32
-from replay import project as rtl_project
+sys.path.insert(0, str(ROOT))
+from reference.int8 import wrap_int32
+from tools.learn.scheduling import open_tile, run_project
 
 
 def compare(actual, expected, path="output"):
@@ -103,30 +103,40 @@ def check_project(work, rng):
     for m, k, n, limit in [(1, 1, 1, 1), (5, 48, 31, 13), (4, 32, 4, 32), (9, 33, 5, 32)]:
         x = [[rng.randint(-128, 127) for _ in range(k)] for _ in range(m)]
         w = [[rng.randint(-128, 127) for _ in range(k)] for _ in range(n)]
-        expected = matmul_int8(x, list(map(list, zip(*w))))
-        count = math.ceil(m/4) * math.ceil(n/4) * math.ceil(k/limit)
-        compare(work.project(x, w, limit), (expected, count), f"MKN={m},{k},{n} limit={limit}")
+        for perturb in (False, True):
+            run_project(work.project, x, w, limit, perturb=perturb,
+                        label=f"MKN={m},{k},{n} limit={limit} 扰动={perturb}")
 
 
 def check_choose(work, rng):
     path = ROOT / "labs/18-joint-selection/verified-run.json"
     rows = json.loads(path.read_text())["candidates"]
-    for budget, ppl, width in [(75000, 8, 48), (73500, 8.5, 40), (73500, 8, None)]:
-        rng.shuffle(rows)
-        expected = next((i for i, row in enumerate(rows)
-                         if row["width"] == width and row["hardware"] == "stream"), None)
+    def exercise(rows, budget, ppl):
+        expected = None
+        for i, row in enumerate(rows):
+            if row["payload_bytes"] <= budget and row["validation_ppl"] <= ppl:
+                if expected is None or row["total"] < rows[expected]["total"]:
+                    expected = i
         snapshot = copy.deepcopy(rows)
         compare(work.choose(rows, budget, ppl), expected, f"载荷 {budget}、PPL {ppl}")
         compare(rows, snapshot, "原候选顺序")
+    for budget, ppl in [(75000, 8), (73500, 8.5), (73500, 8), (75000, 8.5)]:
+        rng.shuffle(rows)
+        exercise(rows, budget, ppl)
+    for _ in range(32):
+        # Vary costs independently of capacity, width and architecture.
+        cases = [dict(payload_bytes=rng.randrange(1, 8), validation_ppl=rng.randrange(1, 8),
+                      total=rng.randrange(1, 6)) for _ in range(rng.randrange(2, 10))]
+        exercise(cases, rng.randrange(1, 8), rng.randrange(1, 8))
     equal = dict(payload_bytes=100, validation_ppl=2.0, total=300)
-    compare(work.choose([equal, equal.copy()], 100, 2.0), 0, "相同代价与边界")
-    compare(work.choose([], 100, 2.0), None, "空候选")
+    exercise([equal, equal.copy()], 100, 2.0)
+    exercise([], 100, 2.0)
 
 
 CHECKS = {
     "mac": ("D01 / L00", check_mac), "fifo": ("D16 / L13", check_fifo),
     "attention": ("D10 / L16", check_attention), "update": ("D09 / L10", check_update),
-    "quantize": ("D08 / L07", check_quantize), "project": ("L02 / L12", check_project),
+    "quantize": ("D08 / L07", check_quantize), "project": ("L12 / L27", check_project),
     "choose": ("L18 / L19", check_choose),
 }
 
@@ -155,9 +165,13 @@ def pipeline(work, seed, rtl=None, trace=None):
     activations, sx = zip(*(work.quantize(row) for row in features))
     packed, sw = zip(*(work.quantize(row) for row in weights))
     x, w = list(activations), list(packed)
-    reference = matmul_int8(x, list(map(list, zip(*w))))
-    sums, count = work.project(x, w, 32)
-    compare((sums, count), (reference, 9), "留出集投影")
+    if rtl:
+        with open_tile(rtl, trace) as tile:
+            sums, _, stats = run_project(work.project, x, w, 32, tile=tile, label="留出集")
+    else:
+        sums, _, stats = run_project(work.project, x, w, 32, label="留出集")
+    count = stats["commands"]
+    compare(count, 9, "留出集命令数")
     baseline = [[sum(a*b for a, b in zip(row, weight)) for weight in weights] for row in features]
     restored = [[value*sx[i]*sw[j] for j, value in enumerate(row)] for i, row in enumerate(sums)]
 
@@ -169,8 +183,6 @@ def pipeline(work, seed, rtl=None, trace=None):
     if min(result["float_correct"], result["int8_correct"]) < 34:
         raise ValueError(f"留出集未达 34/36，检查尺度和训练更新 {result}")
     if rtl:
-        actual, stats = rtl_project(rtl, x, w, bubbles=True, trace=trace)
-        compare((actual, stats["commands"]), (reference, count), "RTL 对照")
         compare(stats["mac_edges"], 45, "九条命令各累加五拍")
         if not stats["handshake_wait_cycles"]:
             raise ValueError("没有覆盖握手等待")
@@ -222,7 +234,7 @@ def main():
     result = pipeline(work, args.seed, args.rtl, args.trace)
     if args.file.read_bytes() != source:
         raise ValueError("检查过程中源文件发生变化，请重新运行")
-    result["format"] = "aimakeall.practice.v1"
+    result["format"] = "aimakeall.practice.v2"
     result["source_sha256"] = hashlib.sha256(source).hexdigest()
     result["same_as_solution"] = source == (HERE / "solution.py").read_bytes()
     if args.mac:

@@ -117,6 +117,29 @@ $(PROJ_BUILD)/copy-32.pt:
 .PHONY: generation generation-rtl generation-synth
 generation-rtl: $(GEN_SOC)
 
+LAB27 := labs/27-scheduler
+LAB27_RUN = $(PYTHON) $(LAB27)/run.py --file $(STUDY_FILE)
+.PHONY: lab27 lab27-soft lab27-tiles lab27-reference lab27-fault lab27-transfer
+lab27-soft:
+	$(LAB27_RUN) --software-only --seed $(STUDY_SEED)
+
+lab27-tiles: $(PROJ_BANKED)
+	$(LAB27_RUN) --tiles-only --seed $(STUDY_SEED)
+
+lab27: $(PROJ_BANKED) $(GEN_SOC)
+	$(LAB27_RUN) --seed $(STUDY_SEED)
+
+lab27-reference: $(PROJ_BANKED) $(GEN_SOC)
+	$(PYTHON) $(LAB27)/run.py --file tools/learn/solution.py
+
+FAULT ?= wrong-byte
+lab27-fault: $(PROJ_BANKED)
+	$(LAB27_RUN) --fault $(FAULT) --seed $(STUDY_SEED)
+
+TRANSFER ?= build/lab27/transfer.json
+lab27-transfer: $(PROJ_BANKED) $(GEN_SOC)
+	$(LAB27_RUN) --transfer "$(TRANSFER)"
+
 generation-synth:
 	mkdir -p $(GEN_BUILD)
 	$(YOSYS) -Q -l $(GEN_BUILD)/device-synth.log -p 'read_verilog -sv hardware/rtl/projection_mmio.sv $(PROJ_RTL); synth -top projection_mmio; check -assert; stat' > /dev/null

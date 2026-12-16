@@ -52,6 +52,12 @@ int main(int argc, char **argv) {
         std::ofstream counts(argv[2]);
         std::ofstream mmio(argv[3]);
         if (!counts || !mmio) throw std::runtime_error("cannot open trace files");
+        // Optional lab 27 audit. Only accepted transfers, including the returned data.
+        std::ofstream dma;
+        if (const char *path = std::getenv("AIM_DMA_TRACE")) {
+            dma.open(path);
+            if (!dma) throw std::runtime_error("cannot open DMA trace");
+        }
         // An optional read-only RAM region holds request data independently of the ELF.
         const bool package_run = argc >= 8;
         constexpr uint32_t input_offset = 1u << 20;
@@ -115,6 +121,11 @@ int main(int argc, char **argv) {
             }
             if (dut.tile_start) { began = cycle; reads = writes = stalls = 0; }
             if (dut.dma_valid) {
+                if (dut.dma_ready && dma.is_open()) {
+                    dma << std::dec << cycle << ' ' << (dut.dma_write ? 'W' : 'R') << ' '
+                        << std::hex << dut.dma_addr << ' '
+                        << (dut.dma_write ? dut.dma_wdata : dut.dma_rdata) << '\n';
+                }
                 if (dut.dma_ready) ++dma_beats;
                 if (package_run && dut.dma_write && dut.dma_addr >= base + input_offset)
                     throw std::runtime_error("DMA write to read-only model inputs");

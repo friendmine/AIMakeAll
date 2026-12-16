@@ -18,7 +18,7 @@ const progress = (value, max) => `<progress value="${value}" max="${max}" aria-l
 function readPractice(p) {
     const digest = s => typeof s === "string" && /^[0-9a-f]{64}$/.test(s);
     const accuracy = n => Number.isInteger(n) && n >= 34 && n <= 36;
-    if (p.format !== "aimakeall.practice.v1" || !digest(p.source_sha256) ||
+    if (!["aimakeall.practice.v1","aimakeall.practice.v2"].includes(p.format) || !digest(p.source_sha256) ||
         typeof p.same_as_solution !== "boolean" || !Number.isSafeInteger(p.seed) ||
         p.train !== 128 || p.test !== 36 || p.commands !== 9 || p.integers !== 144 ||
         !accuracy(p.float_correct) || !accuracy(p.int8_correct)) throw Error("训练报告格式或指标不符");
@@ -139,7 +139,8 @@ function home() {
                 <small>${chapters[id].kind} · ${count(id)}/2</small></a></li>`).join("")}</ul></details>`).join("")}
         <p class="sub">阶段计数只统计两题都答对的课。实现、复现和独立答辩另交证据。浏览器本地记录可在“我的记录”里备份。</p>
         <section class="panel"><h2>从空函数写到真实阵列</h2>
-        <p>在仓库根目录运行 make practice，完成 labs/my_solutions.py 中的七个函数，再运行 make grade。配有 Verilator 时，用 make grade-rtl 核对参考阵列，再修复自己的乘加电路，运行 make grade-chip。</p>
+        <p>在仓库根目录运行 make practice，完成 labs/my_solutions.py 中的七个函数，再运行 make grade。配有 Verilator 时，用 make grade-rtl 核对个人命令，再修复自己的乘加电路，运行 make grade-chip。</p>
+        <p><a href="#L27">实验 27 · 让个人调度器接管九个投影 →</a></p>
         <p><a class="button" href="#paper">换一组数据复测 · 9 题 →</a></p>
         <a href="../../docs/learn/BYTE.md">从 Th 到第一个字节的完整推导 ↗</a></section>`;
 }
@@ -319,7 +320,7 @@ function showRecord() {
     page.innerHTML = heading("个人学习记录", "先找出能独立解释的部分", "每节两题。首次使用提示、跳过和订正都保留历史。复习从最近一次答对起间隔七天。") +
         `<section class="panel"><div class="results">
         ${metrics([["入学题已作答", initial.length + " / 18"], ["首次无提示答对", independent.length],
-                   ["全部题当前答对", done.length + " / 150"], ["其中已订正", corrected.length]])}</div>
+                   ["全部题当前答对", done.length + " / " + questionIds.length], ["其中已订正", corrected.length]])}</div>
         ${gaps.length ? `<h3>首次未独立答对的领域</h3>${gaps.map(k => `<a class="pill" href="#${k.split(".")[0]}">${chapters[k.split(".")[0]].title.split(" · ")[0]}</a>`).join("")}` : ""}
         <div class="row tabs">${initial.length < 18 ? '<a href="#check">继续入学自测 →</a>' : ""}
         <button id="backup">导出记录</button><button class="plain" id="restore">导入记录</button>
@@ -331,7 +332,7 @@ function showRecord() {
         <input type="file" id="practice-file" hidden accept=".json" aria-label="练习报告" multiple>
         <p id="practice-status" role="status"></p>
         ${record.practice.map(p => `<details class="index-entry"><summary>
-        ${p.mac_sha256?"乘加电路与阵列":p.rtl?"参考阵列":"软件"}　·　种子 ${p.seed} ${p.same_as_solution?"· Python 参考解":""}
+        ${p.mac_sha256?"乘加电路与阵列":p.rtl?"参考阵列":"软件"}　·　${p.format.endsWith("v1")?"旧版，未核验调度":"已核验分块命令"}　·　种子 ${p.seed} ${p.same_as_solution?"· Python 参考解":""}
         ${p.same_as_mac?"· 参考 MAC":""}</summary>
         <p>浮点 ${p.float_correct}/36　·　INT8 ${p.int8_correct}/36　·　${p.commands} 条命令，${p.integers} 个整数</p>
         ${p.rtl?`<p>阵列 ${p.rtl.cycles} 拍，握手等待 ${p.rtl.handshake_wait_cycles} 拍。有效累加 ${p.rtl.mac_edges} 拍。</p>`:""}
@@ -593,7 +594,7 @@ function generateBytes() {
 }
 const panels = [
     {id:"byte",title:"贯通 · 真实模型",ask:"一个字节是怎样选出的？",lessons:["D10","D08","L15","L16","L17","L03"],run:generateBytes},
-    {id:"tile",title:"芯片 · 阵列分块",ask:"第五行多花多少拍？",lessons:["D01","D04","L00","L01","L02","L12","ARITH"],run:tile},
+    {id:"tile",title:"芯片 · 阵列分块",ask:"第五行多花多少拍？",lessons:["D01","D04","L00","L01","L02","L12","L27","ARITH"],run:tile},
     {id:"gradient",title:"模型 · 梯度下降",ask:"哪一步开始越学越差？",lessons:["D09","MATH","L10","L11","DLE"],run:gradient},
     {id:"choose",title:"推理 · 约束选型",ask:"缩小内存后还能选谁？",lessons:["L18","L19","D11","DESIGN"],run:choose},
     {id:"cost",title:"整机 · 周期归因",ask:"局部快了，整机呢？",lessons:["D18","L04","L14","L24","PERF"],run:systemCost}
