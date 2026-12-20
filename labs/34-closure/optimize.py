@@ -294,7 +294,26 @@ def validate(report):
                 == design["input_hashes"]["config.json"],
                 "config drift",
             )
-        print("PASS", name)
+
+
+def check_file(path):
+    report = json.loads(path.read_text())
+    check(isinstance(report, dict), "expected a JSON object")
+    check(
+        "baseline_sha256" in report,
+        "missing baseline_sha256: expected optimized.json, not a teaching archive",
+    )
+    check(report["status"] == "passed", "measurement did not pass")
+    check(
+        report["role"] == "reference" and report["reference_match"] is True, "reference"
+    )
+    check(report["inputs"][str(BASE.relative_to(ROOT))] == sha(BASE), "baseline input")
+    check(report["results"]["faults"], "missing negative controls")
+    for name in ("fold", "stream"):
+        row = report["results"]["measured"][name]
+        check(row["run"].startswith("RUN_"), f"{name} run")
+    check(report["results"]["measured"]["fold"]["driver"], "missing driver report")
+    validate(report)
 
 
 def main():
@@ -308,17 +327,20 @@ def main():
     )
     args = parser.parse_args()
     if args.check:
-        report = json.loads(args.check.read_text())
+        try:
+            check_file(args.check)
+        except KeyError as exc:
+            parser.error(f"{args.check}: missing required field {exc}")
+        except (OSError, ValueError, TypeError, AttributeError, OverflowError) as exc:
+            parser.error(f"{args.check}: invalid optimized report: {exc}")
     else:
         work = args.work.resolve()
         write(work / "optimized.json", {"status": "incomplete"})
         report = measure(work, args.cached_only)
         write(work / "optimized.json", report)
-    validate(report)
-    if args.check:
-        check(report["status"] == "passed", "status")
-    else:
+        validate(report)
         write(work / "optimized.json", dict(report, status="passed"))
+    print("PASS stream and fold")
 
 
 if __name__ == "__main__":

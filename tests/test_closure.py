@@ -1,7 +1,11 @@
 """Lab 34 physical regression, runnable without torch or an EDA installation."""
 
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 from copy import deepcopy
 
 from tools import studio
@@ -94,3 +98,27 @@ class ClosureTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "stream power"):
             self.verify()
+
+    def test_check_errors_are_actionable(self):
+        archive = json.loads(opt.BASE.read_text())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "copy.json"
+            for data, message in [
+                (json.dumps(archive), "missing baseline_sha256"),
+                (
+                    json.dumps({**archive, "baseline_sha256": studio.sha(opt.BASE)}),
+                    "missing required field",
+                ),
+                ("[]", "expected a JSON object"),
+                ("{", "invalid optimized report"),
+            ]:
+                with self.subTest(message=message):
+                    path.write_text(data)
+                    result = subprocess.run(
+                        [sys.executable, opt.__file__, "--check", path],
+                        text=True,
+                        capture_output=True,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(message, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
