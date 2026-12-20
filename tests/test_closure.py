@@ -138,11 +138,12 @@ class ClosureTests(unittest.TestCase):
     def test_recorded_first_run_is_not_a_delivery(self):
         path = studio.lab(34) / "first-measurement.json"
         doc = json.loads(path.read_text())
-        opt.check_sources(doc["inputs"])
+        with self.assertRaisesRegex(ValueError, "missing required field"):
+            opt.check_sources(doc["inputs"])
         rows = doc["results"]["measured"]
         opt.audit("fold", rows["fold"], BASE["fold"])
         with self.assertRaisesRegex(ValueError, "stream setup"):
-            opt.validate(doc)
+            opt.audit("stream", rows["stream"], BASE["stream"])
         with self.assertRaisesRegex(ValueError, "measurement did not pass"):
             opt.check_file(path)
 
@@ -150,6 +151,7 @@ class ClosureTests(unittest.TestCase):
         doc = json.loads((studio.lab(34) / "first-measurement.json").read_text())
         # Force the status gate open in an isolated negative fixture only.
         doc["status"] = "passed"
+        doc["inputs"] = opt.source_hashes()
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "invalid.json"
             for rel in (
@@ -171,3 +173,22 @@ class ClosureTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(rel, result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
+
+    def test_execution_limits(self):
+        record = dict(
+            jobs=2, drt_threads=16, antenna_nets=0, antenna_pins=0, antenna_errors=0
+        )
+        opt.check_execution(record)
+        for key in record:
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(ValueError, "threads or antenna"),
+            ):
+                opt.check_execution({**record, key: 1})
+
+    def test_limiting_wrapper(self):
+        wrapper = studio.lab(34) / "route-limited.sh"
+        result = subprocess.check_output(
+            [wrapper, "--manual-pdk"], env={"LAB34_LIBRELANE": "/bin/echo"}, text=True
+        )
+        self.assertEqual(result.strip(), "-j 2 -c DRT_THREADS=16 --manual-pdk")
