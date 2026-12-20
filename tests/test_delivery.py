@@ -1,10 +1,11 @@
 """Delivery rejection tests without Torch, RISC-V, Verilator or physical routing."""
 
+import io
+import sys
 import tempfile
 import unittest
-from copy import deepcopy
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from tools import delivery as d
 
@@ -22,18 +23,23 @@ class DeliveryTests(unittest.TestCase):
         self.addCleanup(ctx.stop)
 
     def sample(self):
-        # A distinct inference fingerprint stands in for the current Lab 31 test.
+        # Synthetic control only. The first recorded measurement failed stream
+        # timing, so use the historical stream design as the equality boundary.
+        chip = d.module(d.lab(34) / "optimize.py")
+        baseline = self.doc["results"]["measured"]["stream"]["design"]
+        self.doc = d.read(d.lab(34) / "first-measurement.json")
+        self.doc.update(status="passed", inputs=chip.source_hashes())
         rows = self.doc["results"]["measured"]
+        rows["stream"]["design"] = baseline
         for row in rows.values():
-            row["request"]["logits_sha256"] = "f" * 64
-        for row in rows.values():
-            row["recipe"] = deepcopy(self.doc["results"]["recipe"])
-        rows["fold"]["recipe"].update(
-            GRT_DESIGN_REPAIR_MAX_CAP_PCT=50, GRT_DESIGN_REPAIR_MAX_SLEW_PCT=50
-        )
-        rows["fold"]["design"]["input_hashes"]["config.json"] = (
-            "ea4cc3c55ae3714f1c6d3f0046ed518997f010d576ebc2ac3c98026eaa45d6b3"
-        )
+            row["run"] = "RUN_SYNTHETIC_FIXTURE"
+            row["execution"] = {
+                "jobs": 2,
+                "drt_threads": 16,
+                "antenna_nets": 0,
+                "antenna_pins": 0,
+                "antenna_errors": 0,
+            }
         d.write(
             self.root / "31/reference/report.json",
             {"results": {"heads": {"2": {"rtl": rows["stream"]["request"]}}}},
@@ -43,6 +49,96 @@ class DeliveryTests(unittest.TestCase):
     def load(self):
         d.write(self.path, self.doc)
         return d.physical(self.path, self.since)
+
+    def run_entry(self, action, error=None):
+        argv = ["delivery.py", action, "--physical", str(self.path), "--since", "1"]
+        with (
+            patch.object(sys, "argv", argv),
+            patch.object(sys, "stderr", new_callable=io.StringIO) as stderr,
+            patch.dict(d.os.environ),
+            patch.object(
+                d, "toolchain", side_effect=RuntimeError("toolchain reached")
+            ) as tools,
+        ):
+            if error is None:
+                with self.assertRaisesRegex(RuntimeError, "toolchain reached"):
+                    d.main()
+                tools.assert_called_once()
+            else:
+                with self.assertRaises(SystemExit) as exc:
+                    d.main()
+                self.assertEqual(exc.exception.code, 2)
+                self.assertIn(error, stderr.getvalue())
+                tools.assert_not_called()
+
+    def test_legal_snapshot_at_both_entries(self):
+        self.sample()
+        d.write(self.path, self.doc)
+        raw = self.path.read_bytes()
+        # The chip check must see the exact snapshot even if the file changes.
+        path = Mock(wraps=self.path)
+
+        def read_once():
+            self.path.write_text("{}")
+            return raw
+
+        path.read_bytes.side_effect = read_once
+        actual, designs = d.physical(path, self.since)
+        path.read_bytes.assert_called_once_with()
+        path.read_text.assert_not_called()
+        self.assertEqual(actual, raw)
+        self.assertEqual(set(designs), {"fold", "stream"})
+        d.write(self.path, self.doc)
+        for action in ("lab36-fresh", "verify-delivery"):
+            with self.subTest(action=action):
+                self.run_entry(action)
+
+    def test_execution_and_source_rejections_at_both_entries(self):
+        self.sample()
+        rows = self.doc["results"]["measured"]
+        for name in ("stream", "fold"):
+            row = rows[name]
+            for key in ("execution", *row["execution"]):
+                target = row if key == "execution" else row["execution"]
+                for change in ("missing", "changed"):
+                    with patch.dict(target):
+                        if change == "missing":
+                            del target[key]
+                        else:
+                            target[key] = {} if key == "execution" else 1
+                        error = (
+                            "missing required field"
+                            if key == "execution" and change == "missing"
+                            else "threads or antenna"
+                        )
+                        d.write(self.path, self.doc)
+                        for action in ("lab36-fresh", "verify-delivery"):
+                            with self.subTest(
+                                action=action, name=name, field=key, change=change
+                            ):
+                                self.run_entry(action, error)
+        for filename in ("optimize.py", "route-limited.sh"):
+            with patch.dict(self.doc["inputs"]):
+                del self.doc["inputs"][str((d.lab(34) / filename).relative_to(d.ROOT))]
+                d.write(self.path, self.doc)
+                for action in ("lab36-fresh", "verify-delivery"):
+                    with self.subTest(action=action, filename=filename):
+                        self.run_entry(action, filename)
+
+    def test_chip_evidence_beyond_design_audit(self):
+        self.sample()
+        rows = self.doc["results"]["measured"]
+        for target, key, value, error in (
+            (self.doc["results"], "faults", [], "negative controls"),
+            (rows["fold"], "driver", [], "driver report"),
+            (rows["stream"], "run", "invalid", "stream run"),
+        ):
+            with (
+                self.subTest(key=key),
+                patch.dict(target, {key: value}),
+                self.assertRaisesRegex(ValueError, error),
+            ):
+                self.load()
 
     def test_copied_archive_even_with_changed_metadata(self):
         self.doc["python"] = "changed"
@@ -66,10 +162,10 @@ class DeliveryTests(unittest.TestCase):
         self.sample()
         key = str(d.source(28).relative_to(d.ROOT))
         self.doc["inputs"][key] = "0" * 64
-        with self.assertRaisesRegex(ValueError, "source mismatch"):
+        with self.assertRaisesRegex(ValueError, "source hash mismatch"):
             self.load()
         del self.doc["inputs"][key]
-        with self.assertRaisesRegex(ValueError, "missing Lab 34 inputs"):
+        with self.assertRaisesRegex(ValueError, "missing required field in inputs"):
             self.load()
 
     def test_approved_recipes_bound_in_provenance(self):
@@ -163,7 +259,10 @@ class DeliveryTests(unittest.TestCase):
 
     def test_wrong_checkpoint_request(self):
         self.sample()
-        self.doc["results"]["measured"]["stream"]["request"]["tokens"] = []
+        baseline = self.root / "31/reference/report.json"
+        report = d.read(baseline)
+        report["results"]["heads"]["2"]["rtl"]["tokens"] = []
+        d.write(baseline, report)
         with self.assertRaisesRegex(ValueError, "inference mismatch"):
             self.load()
 
