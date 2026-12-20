@@ -302,7 +302,7 @@ $(addsuffix -student,$(STUDIO)):
 	$(PYTHON) tools/studio.py $(patsubst lab%-student,%,$@) --student $(LAB_ARGS)
 
 # See docs/STUDIO_REPRODUCTION.md for the scope of each check.
-.PHONY: doctor-lab27 studio-check studio-check-archive studio-check-model studio-preflight studio-reproduce
+.PHONY: doctor-lab27 studio-check studio-check-archive studio-check-model studio-check-strict studio-preflight studio-reproduce
 doctor-lab27:
 	VERILATOR="$(VERILATOR)" $(PYTHON) tools/infra/doctor_lab27.py
 
@@ -311,9 +311,13 @@ studio-check-archive:
 	$(PYTHON) -m unittest discover -s tests -p test_studio.py -v
 
 studio-check: studio-check-archive
-	$(PYTHON) -m unittest tools.infra.test_infra -v
+	$(PYTHON) -m unittest tools.infra.test_infra tools.infra.test_entrypoints -v
 	$(PYTHON) -m unittest discover -s tests -p test_scheduler.py -v
 	$(PYTHON) $(LAB27)/run.py --file tools/learn/solution.py --software-only --seed 2701
+	$(PYTHON) tests/verification/verify.py
+
+studio-check-strict:
+	$(PYTHON) tests/verification/verify.py --records --rtl
 
 studio-check-model:
 	$(PYTHON) tools/studio.py 29
@@ -324,8 +328,16 @@ studio-preflight:
 studio-reproduce:
 	PYTHON="$(PYTHON)" sh tools/infra/reproduce_studio.sh --run
 
-# Reserved until the education and model scripts have stable CLI contracts.
-.PHONY: lab27-review lab27-blind verify-delivery lab36-fresh
-lab27-review lab27-blind verify-delivery lab36-fresh:
-	@echo "$@ 尚未接入，不能据此认定通过" >&2
-	@exit 1
+# Require explicit round inputs for both publication and independent replay.
+.PHONY: lab36-fresh verify-delivery
+lab36-fresh verify-delivery:
+	@test -n "$$ROUND_START" && test -n "$$REPORT34" || { echo "要求 ROUND_START (Unix 秒) 和 REPORT34 (当轮 34 报告)" >&2; exit 1; }
+	$(PYTHON) tools/delivery.py $@ --since "$$ROUND_START" --physical "$$REPORT34"
+
+# Review a completed Lab 27 attempt. Keep private arguments out of make logs.
+.PHONY: lab27-review lab27-blind
+lab27-review:
+	@$(PYTHON) $(LAB27)/review.py $(REVIEW_ARGS)
+
+lab27-blind:
+	@set -f; $(PYTHON) $(LAB27)/blind.py $$BLIND_ARGS
