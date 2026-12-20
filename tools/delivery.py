@@ -139,24 +139,6 @@ def physical(path, since):
             ),
             "archived Lab 34 results",
         )
-    inputs = doc["inputs"]
-    expected = {
-        str(p.relative_to(ROOT))
-        for p in (
-            source(34),
-            source(28),
-            lab(34) / "run.py",
-            lab(26) / "route.py",
-            lab(26) / "summarize.py",
-            lab(26) / "timing.sdc",
-            ROOT / "hardware/rtl/projection_stream.sv",
-            ROOT / "hardware/rtl/projection_mmio.sv",
-        )
-    }
-    check(expected <= inputs.keys(), "missing Lab 34 inputs")
-    for rel, h in inputs.items():
-        p = (ROOT / rel).resolve()
-        check(p.is_relative_to(ROOT) and sha(p) == h, f"Lab 34 source mismatch {rel}")
     check_recipes(doc["results"])
     base = read(lab(26) / "verified-run.json")["variants"]["word_dma"]
     rtl = ROOT / "hardware/rtl"
@@ -229,6 +211,17 @@ def physical(path, since):
         == requests["fold"]["request"]["logits_sha256"],
         "Lab 34 RTL disagreement",
     )
+    # check_file includes the complete source allowlist, execution, run and
+    # driver evidence in addition to the design audit. Never reopen the path
+    # between delivery checks and chip checks, or hash report-supplied paths.
+    chip = module(lab(34) / "optimize.py")
+    snapshot = SimpleNamespace(read_text=lambda: raw.decode("utf-8"))
+    try:
+        chip.check_file(snapshot)
+    except KeyError as exc:
+        raise ValueError(f"Lab 34 missing required field {exc}") from exc
+    except (TypeError, AttributeError, OverflowError, ValueError) as exc:
+        raise ValueError(f"Lab 34 audit: {exc}") from exc
     check(
         requests["stream"]["request"]
         == read(BUILD / "31/reference/report.json")["results"]["heads"]["2"]["rtl"],
@@ -427,7 +420,17 @@ def main():
     parser.add_argument("--out", type=Path, default=BUILD / "36/fresh")
     args = parser.parse_args()
     os.environ["MAKEFLAGS"] = "-j1"
-    raw, designs = physical(args.physical, args.since)
+    try:
+        raw, designs = physical(args.physical, args.since)
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+        OverflowError,
+    ) as exc:
+        parser.error(f"{args.physical}: {exc}")
     tools = toolchain()
     dest = args.out.resolve()
     verify = args.action == "verify-delivery"

@@ -51,11 +51,12 @@ make lab36-student
 
 ## 当轮参考交付与复验
 
-`make lab36` 保留使用归档数据的教学演练。正式复验参考实现时，由集成方记录这一轮开始的 Unix 秒数 `ROUND_START`，并提供本轮实验 34 的原始 Studio 参考报告 `REPORT34`。实验 31 的 `build/studio/31/reference/` 目录须保留同轮检查点、报告和 rv2 权重。先在同一环境运行 `python3 tools/studio.py 31`，再由物理线产出 34 报告。已有对应产物时直接使用，下面的命令不会启动布线。
+`make lab36` 保留使用归档数据的教学演练。正式复验参考实现时，由集成方记录这一轮开始的 Unix 秒数 `ROUND_START`，并提供本轮实验 34 通过芯片完整校验的原始优化报告 `REPORT34`。实验 31 的 `build/studio/31/reference/` 目录须保留同轮检查点、报告和 rv2 权重。先在同一环境运行 `python3 tools/studio.py 31`，再由物理线产出 34 报告。已有对应产物时直接使用，下面的命令不会启动布线。
 
 ```sh
 # ROUND_START 来自本轮开始时的 date +%s，两次使用相同的值。
-# REPORT34 默认路径为 build/studio/34/reference/report.json。
+# REPORT34 指向本轮物理线产出的 optimized.json，保留原始时间戳。
+python3 labs/34-closure/optimize.py --check "$REPORT34"
 python3 tools/delivery.py lab36-fresh --since "$ROUND_START" --physical "$REPORT34"
 python3 tools/delivery.py verify-delivery --since "$ROUND_START" --physical "$REPORT34"
 python3 -m unittest discover -s tests -p 'test_delivery.py'
@@ -63,6 +64,8 @@ python3 -m unittest discover -s tests -p 'test_delivery.py'
 
 默认写到 `build/studio/36/fresh/`。已有目录会拒绝覆盖，可在两条命令中传同一个 `--out 新目录`。第一次在临时目录重训、编译固件、分别重建并仿真两套 SoC，核对实验 31 的全部权重、量化字节、ELF 的 K/V 空间以及实验 34 的精确激活推理记录。包内保留 31 和 34 报告、工具版本与摘要、两路 UART、源码、调度、计划和二进制文件。复验先检查清单及外部报告，再独立重跑全部数字流程并比较清单和结果，需保留相同工具链、源码和输入。独立人工评审仍待完成。
 
-正式入口要求 `results.recipe` 为实验 34 的共同起始配方，两版均须提供 `results.measured[name].recipe`。流式保持原配方，折叠仅将 `GRT_DESIGN_REPAIR_MAX_CAP_PCT` 和 `GRT_DESIGN_REPAIR_MAX_SLEW_PCT` 从 40 提至 50。按实验 26 的格式重建两份配置并逐版比对 `design.input_hashes["config.json"]`，再将实际配方写入 `provenance.json`。采用优化版报告时显式传入 `--physical` 指向 `optimized.json`。缺少逐版配方的旧报告仍可用于原教学演练。
+正式入口要求 `results.recipe` 为实验 34 的共同起始配方，两版均须提供 `results.measured[name].recipe`。流式保持原配方，折叠仅将 `GRT_DESIGN_REPAIR_MAX_CAP_PCT` 和 `GRT_DESIGN_REPAIR_MAX_SLEW_PCT` 从 40 提至 50。按实验 26 的格式重建两份配置并逐版比对 `design.input_hashes["config.json"]`，再将实际配方写入 `provenance.json`。缺少逐版配方的旧报告仍可用于原教学演练。
+
+两个正式入口对同一份已读报告复用实验 34 的完整校验。源码清单必须包含 `optimize.py` 和 `route-limited.sh`。两版都须提供 `execution` 记录，作业数为 2、详细布线线程为 16，天线违规网络、引脚及错误数均为零。修复后请用原轮次的 31、34 产物和相同工具链重建 36，旧交付包绑定了旧版脚本，不能直接用于新版复验。
 
 入口检查 34 报告的修改时间、归档指纹、源码、工艺、约束、九角时序和电气统计。请保留原始时间戳，并从可信物理任务取得报告和轮次起点。报告的来源和布线实际执行时间不能靠文件摘要证明。校验不替代物理线的原始运行记录或制造签核。
