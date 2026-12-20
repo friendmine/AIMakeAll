@@ -144,6 +144,49 @@ exit
     return log.split("DRIVER ")[1].strip().splitlines()
 
 
+def source_hashes():
+    """Use local paths only. Never open a pathname supplied by a report."""
+    paths = (
+        Path(__file__).resolve(),
+        BASE,
+        source(28),
+        source(34),
+        HERE / "run.py",
+        lab(31) / "device.py",
+        source(31),
+        lab(15) / "compiler.py",
+        lab(17) / "guest.py",
+        lab(33) / "platform_rtl.py",
+        lab(26) / "route.py",
+        lab(26) / "summarize.py",
+        lab(26) / "timing.sdc",
+        ROOT / "hardware/rtl/projection_stream.sv",
+        ROOT / "hardware/rtl/projection_mmio.sv",
+        ROOT / "hardware/rtl/mac_int8.sv",
+        ROOT / "hardware/rtl/generation_soc.sv",
+        ROOT / "tools/studio.py",
+        ROOT / "models/deploy.py",
+        ROOT / "models/byte_lm.py",
+        lab(17) / "generate.c",
+    )
+    expected = {}
+    for path in paths:
+        check(path.resolve().is_relative_to(ROOT), f"external source {path}")
+        expected[str(path.relative_to(ROOT))] = sha(path)
+    return expected
+
+
+def check_sources(inputs):
+    check(isinstance(inputs, dict), "inputs must be an object")
+    expected = source_hashes()
+    missing = expected.keys() - inputs.keys()
+    extra = inputs.keys() - expected.keys()
+    check(not missing, f"missing required field in inputs: {sorted(missing)}")
+    check(not extra, f"unexpected inputs: {sorted(extra)}")
+    for rel, digest in expected.items():
+        check(inputs[rel] == digest, f"source hash mismatch: {rel}")
+
+
 def measure(work, cached_only):
     import torch
 
@@ -165,23 +208,7 @@ def measure(work, cached_only):
         else nullcontext()
     )
 
-    for path in (
-        Path(__file__).resolve(),
-        BASE,
-        source(28),
-        lab(26) / "route.py",
-        lab(26) / "summarize.py",
-        lab(26) / "timing.sdc",
-        ROOT / "hardware/rtl/projection_stream.sv",
-        ROOT / "hardware/rtl/projection_mmio.sv",
-        ROOT / "hardware/rtl/mac_int8.sv",
-        ROOT / "hardware/rtl/generation_soc.sv",
-        ROOT / "tools/studio.py",
-        ROOT / "models/deploy.py",
-        ROOT / "models/byte_lm.py",
-        lab(17) / "generate.c",
-    ):
-        task.inputs[str(path.relative_to(ROOT))] = sha(path)
+    task.inputs.update(source_hashes())
     hw = task.use(31, "device.py")
     rows = {}
     with torch.no_grad(), guard:
@@ -271,6 +298,7 @@ def measure(work, cached_only):
 
 
 def validate(report):
+    check_sources(report["inputs"])
     check(report["baseline_sha256"] == sha(BASE), "baseline")
     check(report["results"]["recipe"] == recipe("stream"), "base recipe")
     check(
@@ -307,13 +335,13 @@ def check_file(path):
     check(
         report["role"] == "reference" and report["reference_match"] is True, "reference"
     )
-    check(report["inputs"][str(BASE.relative_to(ROOT))] == sha(BASE), "baseline input")
+
+    validate(report)
     check(report["results"]["faults"], "missing negative controls")
     for name in ("fold", "stream"):
         row = report["results"]["measured"][name]
         check(row["run"].startswith("RUN_"), f"{name} run")
     check(report["results"]["measured"]["fold"]["driver"], "missing driver report")
-    validate(report)
 
 
 def main():

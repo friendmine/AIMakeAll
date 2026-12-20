@@ -122,3 +122,15 @@ class ClosureTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(message, result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
+
+    def test_source_manifest(self):
+        hashes = opt.source_hashes()
+        opt.check_sources(hashes)
+        for rel in ("labs/34-closure/optimize.py", "hardware/rtl/projection_mmio.sv"):
+            with self.assertRaisesRegex(ValueError, rel):
+                opt.check_sources({**hashes, rel: "0" * 64})
+            with self.assertRaisesRegex(ValueError, rel):
+                opt.check_sources({k: v for k, v in hashes.items() if k != rel})
+        for bad in (None, [], {**hashes, "../extra": None}):
+            with self.assertRaisesRegex(ValueError, "inputs"):
+                opt.check_sources(bad)
