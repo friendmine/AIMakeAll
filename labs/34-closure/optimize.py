@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 from contextlib import nullcontext
@@ -148,6 +149,7 @@ def source_hashes():
     """Use local paths only. Never open a pathname supplied by a report."""
     paths = (
         Path(__file__).resolve(),
+        HERE / "route-limited.sh",
         BASE,
         source(28),
         source(34),
@@ -187,6 +189,35 @@ def check_sources(inputs):
         check(inputs[rel] == digest, f"source hash mismatch: {rel}")
 
 
+def execution_record(run, cfg):
+    (step,) = run.glob("*-openroad-detailedrouting")
+    env = (step / "_env.tcl").read_text().splitlines()
+    check("set ::env(DRT_THREADS) 16" in env, "actual DRT threads")
+    check(
+        json.loads((step / "config.json").read_text())["DRT_THREADS"] == 16,
+        "step DRT threads",
+    )
+    check(cfg["STA_THREADS"] in (None, 2), "STA threads")
+    metrics = json.loads((run / "final/metrics.json").read_text())
+    return dict(
+        jobs=2,
+        drt_threads=cfg["DRT_THREADS"],
+        antenna_nets=metrics["antenna__violating__nets"],
+        antenna_pins=metrics["antenna__violating__pins"],
+        antenna_errors=metrics["route__antenna_violation__count"],
+    )
+
+
+def check_execution(record):
+    expected = dict(
+        jobs=2, drt_threads=16, antenna_nets=0, antenna_pins=0, antenna_errors=0
+    )
+    check(
+        record == expected and all(type(x) is int for x in record.values()),
+        "threads or antenna",
+    )
+
+
 def measure(work, cached_only):
     import torch
 
@@ -194,9 +225,14 @@ def measure(work, cached_only):
     task = Task(34, SimpleNamespace(student=False, exam=None))
     task.out = work
     torch.manual_seed(task.seed)
-    # LibreLane 3.0.17 uses this for both the job pool and DRT/STA workers.
-    os.environ["_OPENLANE_MAX_CORES"] = "2"
-    os.environ["OMP_NUM_THREADS"] = "2"
+    lane = (
+        os.getenv("LIBRELANE")
+        or shutil.which("librelane")
+        or str(Path.home() / "asic-lab/toolchain/bin/librelane")
+    )
+    environment = patch.dict(
+        os.environ, LAB34_LIBRELANE=lane, LIBRELANE=str(HERE / "route-limited.sh")
+    )
     runner = task.use(file="run.py")
     guard = (
         patch.object(
@@ -211,7 +247,7 @@ def measure(work, cached_only):
     task.inputs.update(source_hashes())
     hw = task.use(31, "device.py")
     rows = {}
-    with torch.no_grad(), guard:
+    with torch.no_grad(), guard, environment:
         model = hw.checkpoint(task)
         images, _ = hw.package(task, model, work / "guest")
         for name in ("fold", "stream"):
@@ -252,6 +288,7 @@ def measure(work, cached_only):
             rows[name] = dict(
                 recipe=settings,
                 config=config,
+                execution=execution_record(run, cfg),
                 run=run.name,
                 design=d,
                 request=info,
@@ -308,6 +345,7 @@ def validate(report):
     old = json.loads(BASE.read_text())["results"]["measured"]
     for name in ("stream", "fold"):
         row = report["results"]["measured"][name]
+        check_execution(row["execution"])
         audit(name, row, old[name])
         config = row["config"]
         check(all(config[k] == v for k, v in row["recipe"].items()), "effective recipe")
