@@ -192,3 +192,16 @@ class ClosureTests(unittest.TestCase):
             [wrapper, "--manual-pdk"], env={"LAB34_LIBRELANE": "/bin/echo"}, text=True
         )
         self.assertEqual(result.strip(), "-j 2 -c DRT_THREADS=16 --manual-pdk")
+
+    def test_fresh_dual_run(self):
+        path = studio.lab(34) / "measured-optimized.json"
+        opt.check_file(path)
+        doc = json.loads(path.read_text())
+        for name in ("fold", "stream"):
+            altered = deepcopy(doc)
+            altered["results"]["measured"][name]["execution"]["drt_threads"] = 2
+            with (
+                self.subTest(name=name),
+                self.assertRaisesRegex(ValueError, "threads or antenna"),
+            ):
+                opt.validate(altered)
