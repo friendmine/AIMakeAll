@@ -25,6 +25,8 @@ make lab27
 
 重复初始化保留已有文件。旧版三参数 `project` 请按[新接口](../../tools/learn/starter.py)增加 `issue`，保留其他作业。个人文件由 Git 忽略，请自行备份。切换作品可指定 `STUDY_FILE=路径`。个人完整报告在 `build/lab27/learner/public/report.json`。只交 `tiles` 报告不能算整机通过。
 
+独立评审使用 [冻结、揭题、盲测与七天复测](exam.md#评审人操作单)。`make lab27-transfer` 和 `make lab27-fault` 只作练习，评审人另用 `review.py` 与 `blind.py`，每次考核单独留档。
+
 ## 2　从一个点积推导命令
 
 设输入 X 有 M 行，权重 W 有 N 行，每行 K 个有符号字节。输出 Y[i,j] 是 X 第 i 行和 W 第 j 行的点积。一个阵列沿行列同时维护最多 16 个部分和，每个有效累加沿只消耗一个 k 位置。局部存储为 A、B 各 32 个 32 位字，共 256 B。故每条命令最多消费 32 个 k 位置。
