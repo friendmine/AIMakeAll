@@ -30,6 +30,9 @@ class Entrypoints(unittest.TestCase):
             delivery.check_recipes(results)
 
     def test_bad_delivery_inputs(self):
+        from tools import studio
+
+        optimizer = studio.module(studio.lab(34) / "optimize.py")
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "optimized report.json"
             for action in ("lab36-fresh", "verify-delivery"):
@@ -52,11 +55,14 @@ class Entrypoints(unittest.TestCase):
                     os.utime(path, (1, 1))
                     reject("stale Lab 34 report", since="2")
                     reject("archived Lab 34 results")
-                    data = json.loads(path.read_bytes())
-                    data["results"]["measured"]["stream"]["request"]["logits_sha256"] = "0" * 64
-                    data["inputs"]["labs/28-folded/reference.sv"] = "0" * 64
+                    # Reach the source gate with complete per-design recipes.
+                    # This synthetic negative fixture never leaves the temporary directory.
+                    data = json.loads((archive.parent / "first-measurement.json").read_bytes())
+                    data.update(status="passed", inputs=optimizer.source_hashes())
+                    source = "labs/28-folded/reference.sv"
+                    data["inputs"][source] = "0" * 64
                     path.write_text(json.dumps(data))
-                    reject("Lab 34 source mismatch")
+                    reject(f"source hash mismatch: {source}")
 
     def test_review_and_blind_argument_forwarding(self):
         with tempfile.TemporaryDirectory() as tmp:
