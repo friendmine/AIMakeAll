@@ -46,6 +46,67 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def config_digest(recipe):
+    """Reconstruct Lab 26 word_dma config bytes without invoking the routing flow."""
+    config = {
+        "DESIGN_NAME": "projection_mmio",
+        "PDK": "sky130A",
+        "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+        "VERILOG_FILES": [
+            f"dir::{name}.sv"
+            for name in ("mac_int8", "projection_stream", "projection_mmio")
+        ],
+        "CLOCK_PORT": "clk",
+        "CLOCK_PERIOD": 50,
+        "FP_SIZING": "absolute",
+        "DIE_AREA": [0, 0, 650, 650],
+        "FALLBACK_SDC": "dir::timing.sdc",
+        "PNR_SDC_FILE": "dir::repair.sdc",
+        "SIGNOFF_SDC_FILE": "dir::timing.sdc",
+        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.4,
+        "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.45,
+        **recipe,
+    }
+    return digest((json.dumps(config, indent=2) + "\n").encode())
+
+
+def check_recipes(results):
+    common = module(source(34)).recipe()
+    expected = {
+        "common": common,
+        "stream": common,
+        "fold": {
+            **common,
+            "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 50,
+            "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50,
+        },
+    }
+    for name, recipe in expected.items():
+        row = results if name == "common" else results["measured"][name]
+        # JSON comparison distinguishes true from 1 and integers from floats.
+        check(
+            json.dumps(row.get("recipe"), sort_keys=True)
+            == json.dumps(recipe, sort_keys=True),
+            f"Lab 34 {name} repair recipe",
+        )
+        if name != "common":
+            check(
+                row["design"]["input_hashes"].get("config.json")
+                == config_digest(recipe),
+                f"Lab 34 {name} config digest",
+            )
+
+
+def provenance(raw, tools, since):
+    measured = json.loads(raw)["results"]["measured"]
+    return {
+        "tools": tools,
+        "since": since,
+        "lab34": digest(raw),
+        "recipes": {name: measured[name]["recipe"] for name in ("stream", "fold")},
+    }
+
+
 def physical(path, since):
     check(path.is_file() and not path.is_symlink(), "missing Lab 34 report")
     check(0 < since <= path.stat().st_mtime <= time.time(), "stale Lab 34 report")
@@ -96,7 +157,7 @@ def physical(path, since):
     for rel, h in inputs.items():
         p = (ROOT / rel).resolve()
         check(p.is_relative_to(ROOT) and sha(p) == h, f"Lab 34 source mismatch {rel}")
-    check(doc["results"]["recipe"] == module(source(34)).recipe(), "repair recipe")
+    check_recipes(doc["results"])
     base = read(lab(26) / "verified-run.json")["variants"]["word_dma"]
     rtl = ROOT / "hardware/rtl"
     timing = lab(26) / "timing.sdc"
@@ -300,9 +361,7 @@ def build(work, raw, designs, tools, since):
     out = work / "delivery"
     out.mkdir()
     (out / "physical.json").write_bytes(raw)
-    write(
-        out / "provenance.json", {"tools": tools, "since": since, "lab34": digest(raw)}
-    )
+    write(out / "provenance.json", provenance(raw, tools, since))
     result = runner.run(t)
     check_checkpoint(out, json.loads(raw))
     for name in designs:
@@ -349,9 +408,8 @@ def validate(folder, raw, tools, since):
     )
     check(files(out) == manifest["files"], "bundle inventory or checksum")
     check(
-        read(out / "provenance.json")
-        == {"tools": tools, "since": since, "lab34": digest(raw)}
-        and (out / "physical.json").read_bytes() == raw,
+        (out / "physical.json").read_bytes() == raw
+        and read(out / "provenance.json") == provenance(raw, tools, since),
         "physical report or toolchain mismatch",
     )
     return manifest
