@@ -79,3 +79,51 @@ r1 更换编号和模式，复用上面的测试 secret。两轮只标 machine_p
 `make -j1 lab36-fresh` 和 `make -j1 verify-delivery` 均拒绝缺参。先记 `start=$(date +%s)`，再 `cp labs/34-closure/verified-run.json copy.json`，分别追加 `ROUND_START="$start" REPORT34=copy.json`，两者均报 archived Lab 34 results。直接对旧归档执行 `python3 labs/34-closure/optimize.py --check copy.json` 也非零，显示 KeyError 缺 baseline_sha256，诊断可改进。入口模拟与离线负例不能证明真实布线和交付成功。
 
 最终集成需保留同轮 31 的 report.json、kv2.pt、rv2/model.bin，使用真实起点和物理线的 optimized.json，先运行 optimize.py --check，再带相同 ROUND_START 与 REPORT34 串行执行 lab36-fresh 和 verify-delivery，核对真实报告、工具与重放结果。
+
+## 候选 cee7c1d 首轮实测复验
+
+**实验 34 未通过，实验 36 未交付。** 2026-12-20 在独立临时检出核验 `cee7c1d16fee5bf083afa02d41badfcbfdf8cb98`，树 `33ffb26459bd567bba76689ced15b56161d9ea0c`，Python 3.11.7。只读复制芯片工作区本轮 31/reference 整个目录和 34/reference/optimized.json，保留原时间戳，逐文件比较一致。未修改报告、启动布线或重跑 31。核验范围是实测报告和随附 31 产物，未从网表或寄生文件重新提取指标。
+
+| 证据 | SHA-256 |
+|---|---|
+| 31/reference/report.json | `1b22d7bb11792be4e45b6e202e7a3fd190164d3799d6cbd3c76f85c64dcc66bf` |
+| 34/reference/optimized.json | `efe316fb0b7456aeb2bb0279ae7f1d2cdab774649862a732872da65c3e5a5a94` |
+| labs/34-closure/verified-run.json 基线 | `f48403445fffbf3e19b7567e898a82c7fdf7056056833f8f249b1b707f4557a1` |
+| labs/34-closure/optimize.py | `bf1882f73299e7820dfeb3f631477ccff41564de41b280cb0c23e419afe6ddb5` |
+
+31 报告为 passed，16 项输入摘要一致。34 报告为 incomplete，含两版实测数据。用本地文件独立计算 21 项 SHA-256，全部匹配，清单与候选要求的路径集合一致。另向 `check_sources` 传入独立构造的内存字典，逐项置零或省略摘要，42/42 均按对应路径拒绝，覆盖此前漏检的 optimize.py 和 projection_mmio.sv。实测报告未参与变更。两版配置按 JSON 原顺序重算摘要并对照基线，流式配方不变，折叠版仅将布线后电容和转换修复余量从 40% 提到 50%。
+
+### 九角结果与失败项
+
+按原始精度分别比较每版的 3 种寄生条件与 3 种工艺电压温度组合。两版建立、保持和电气角集合完整，全部时序余量为正。**流式版九个角的建立和保持均略降，最差值分别触发两项不得回退的门槛。** 以下数值四舍五入展示，判定使用未舍入值。
+
+| 版本及指标 | 本轮最差角 | 基线最差 ns | 本轮最差 ns | 变化 ps | 判定 |
+|---|---|---:|---:|---:|---|
+| stream 建立 | max_ss_100C_1v60 | 12.681113407 | 12.681053011 | −0.060396 | 回退 |
+| stream 保持 | max_ff_n40C_1v95 | 0.355995465 | 0.355730122 | −0.265343 | 回退 |
+| fold 建立 | max_ss_100C_1v60 | 22.728360282 | 22.852186568 | +123.826286 | 非负 |
+| fold 保持 | min_ff_n40C_1v95 | 0.385667953 | 0.311076007 | −74.591946 | 非负 |
+
+折叠版保持最差角从 max_ff_n40C_1v95 移到 min_ff_n40C_1v95，仅要求非负。其慢角 max_ss_100C_1v60 电容/转换违规从 1/5 降至 0/0。两版各九角均无电气违规，各层拥塞溢出及详细布线错误均为零。50 ns 时钟、650 × 650 µm 晶粒、库、约束及 RTL 摘要与基线一致。其余对照未见失败。
+
+| 版本 | 标准单元面积 µm²，基线 → 实测 | 线长 µm，基线 → 实测 | 0.01 / 0.1 / 0.25 翻转率下实测功耗 mW | 整请求拍数 |
+|---|---|---|---|---:|
+| stream | 167164 → 167164 | 543873 → 543854 | 1.34688430 / 1.38603349 / 1.45126344 | 13932161 |
+| fold | 101074 → 100495 | 365322 → 365182 | 1.36532413 / 1.51383702 / 1.76021073 | 13936193 |
+
+两版三档估算功耗均低于各自基线，按请求周期与 50 ns 重算能量一致。两版 RTL 请求与各自基线一致，输出 101/32/97、命令 272/168/168、分数摘要一致，stream 请求与当轮 31 的 heads/2/rtl 完全一致。
+
+### 正式入口拒绝结果
+
+在保留上述首轮证据的独立副本中分别执行以下命令。31 和 34 报告的修改时间分别为 1797735467 和 1797736455，均晚于轮次起点。
+
+```sh
+export PYTHON="$HOME/.pyenv/versions/3.11.7/bin/python3"
+export ROUND_START=1797735411 REPORT34=build/studio/34/reference/optimized.json
+make -j1 test
+"$PYTHON" labs/34-closure/optimize.py --check "$REPORT34"
+make -j1 lab36-fresh
+make -j1 verify-delivery
+```
+
+基础测试 72/72 通过。`--check` 因 incomplete 返回 2，提示 `measurement did not pass`。两个 Make 入口均在检查 34 状态时以 `Lab 34 status` 返回 2，未输出 PASS，未生成 `build/studio/36/fresh`。两项时序回退来自独立逐角对照，命令行在状态检查处已停止。待物理线提供正式通过的同轮证据并核对相应起点与 31 产物后，再验 36 的实际构建、清单及独立重放。
