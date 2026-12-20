@@ -134,3 +134,40 @@ class ClosureTests(unittest.TestCase):
         for bad in (None, [], {**hashes, "../extra": None}):
             with self.assertRaisesRegex(ValueError, "inputs"):
                 opt.check_sources(bad)
+
+    def test_recorded_first_run_is_not_a_delivery(self):
+        path = studio.lab(34) / "first-measurement.json"
+        doc = json.loads(path.read_text())
+        opt.check_sources(doc["inputs"])
+        rows = doc["results"]["measured"]
+        opt.audit("fold", rows["fold"], BASE["fold"])
+        with self.assertRaisesRegex(ValueError, "stream setup"):
+            opt.validate(doc)
+        with self.assertRaisesRegex(ValueError, "measurement did not pass"):
+            opt.check_file(path)
+
+    def test_cli_rejects_forged_source_claims(self):
+        doc = json.loads((studio.lab(34) / "first-measurement.json").read_text())
+        # Force the status gate open in an isolated negative fixture only.
+        doc["status"] = "passed"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "invalid.json"
+            for rel in (
+                "labs/34-closure/optimize.py",
+                "hardware/rtl/projection_mmio.sv",
+            ):
+                for wrong in (None, "0" * 64):
+                    bad = deepcopy(doc)
+                    if wrong is None:
+                        del bad["inputs"][rel]
+                    else:
+                        bad["inputs"][rel] = wrong
+                    path.write_text(json.dumps(bad))
+                    result = subprocess.run(
+                        [sys.executable, opt.__file__, "--check", path],
+                        text=True,
+                        capture_output=True,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(rel, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
