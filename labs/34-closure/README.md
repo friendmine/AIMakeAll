@@ -48,3 +48,20 @@ make lab34-student
 用 `make lab34` 复现实测。[公开题报告](verified-run.json) · [换题演练报告](verified-transfer.json)。两份均为作者运行，真人迁移成绩待登记。
 
 </details>
+
+## 独立工程复验
+
+保留上面的教学基线。工程版只把折叠阵列全局布线后的电容和转换修复余量从 40% 提高到 50%。流式版、布局阶段、三个修复角及最终九角约束保持原样。修复余量用于提前插缓冲或调整驱动，不改变验收限值。
+
+按[环境说明](../../docs/learn/STUDIO.md)准备 PyTorch、NumPy、RV32 GCC、Verilator、C++、LibreLane 3.0.17、SKY130A HD 和 OpenSTA。从仓库根目录执行以下命令。
+
+```sh
+make -j1 lab31
+python3 labs/34-closure/optimize.py --work build/studio/34/reference
+python3 labs/34-closure/optimize.py --check build/studio/34/reference/optimized.json
+python3 -m unittest discover -s tests -p test_closure.py -v
+```
+
+第二条会顺序运行两版，复用匹配的布线缓存。追加 `--cached-only` 禁止启动布线，缺缓存即报错。设置 `REROUTE=1` 强制重布线。与 `make lab34` 共用目录时请勿同时运行，两者折叠配方不同，会触发重新布线。省略 `--work` 可使用独立的 `build/studio/34/optimized`。后两条只需 Python 3.10+ 标准库。离线检查核对报告内的指标和配置，无法代替实际提取和 RTL 运行。
+
+`optimized.json` 中 `results.recipe` 是共同起始配方，`results.measured[name].recipe` 和 `config` 分别记录各版实际修复参数与完整配置。检查器核对 RTL、SDC、工艺与库摘要，并在九角逐一检查建立、保持、电容和转换。两版均要求电气计数、拥塞溢出和详细布线错误为零，请求结果与原版一致。流式版还要求面积、线长、三档功耗均不增加，最差建立与保持余量不下降。用报告所在目录的 `fold/driver.log` 复核原驱动和全部负载。
