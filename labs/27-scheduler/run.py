@@ -10,6 +10,7 @@ import random
 import runpy
 import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 
 from deploy import ROOT, MODEL, digest, run
@@ -81,10 +82,12 @@ def exercise(project, seed, out):
                 first=results[0], issues_sha256=digest(out/"issues.jsonl"), rejected=controls)
 
 
-def transfer(contract, source):
+def transfer(contract, source, *, rehearsal=False):
     """The reviewer supplies a fresh file only after receiving the source hash."""
     require_equal(contract["source_sha256"], source, "freeze", "作业摘要")
     seed, limit, prompt = contract["seed"], contract["limit"], contract["prompt"].encode()
+    if not rehearsal and (seed == 8427 or prompt.strip().lower() == b"chip"):
+        raise ValueError("公开演练题只能使用 --rehearsal")
     if (type(seed) is not int or not 0 <= seed < 2**32 or seed == 2701
             or type(limit) is not int or not 7 <= limit <= 31 or limit == 13
             or not 3 <= len(prompt) <= 8 or prompt in [p for p,_ in PUBLIC]):
@@ -92,16 +95,29 @@ def transfer(contract, source):
     return seed, [(prompt,limit)]
 
 
+def remember(seed, name, requests):
+    history = ROOT / "build/lab27/learner/practice.jsonl"
+    history.parent.mkdir(parents=True, exist_ok=True)
+    with history.open("a", encoding="utf-8") as log:
+        log.write(json.dumps(dict(seed=seed, run=name, requests=[
+            [prompt.decode(), cap] for prompt, cap in requests
+        ])) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, default=ROOT/"labs/my_solutions.py")
     parser.add_argument("--seed", type=int, default=2701)
+    parser.add_argument("--archive", type=Path, help="评审专用的新迁移输出目录，禁止覆盖")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--transfer", type=Path)
+    mode.add_argument("--rehearsal", type=Path, help="公开示例练习，不计独立评审")
     mode.add_argument("--fault", choices=FAULTS)
     mode.add_argument("--tiles-only", action="store_true")
     mode.add_argument("--software-only", action="store_true")
     args = parser.parse_args()
+    if args.archive and not args.transfer:
+        parser.error("--archive 仅用于迁移")
     if not args.file.is_file():
         parser.error("请先运行 make practice，并完成 labs/my_solutions.py 的 project")
     source = digest(args.file)
@@ -110,26 +126,40 @@ def main():
         inspect.signature(project).bind(None, None, None, None)
     except TypeError:
         parser.error("请把旧版 project 升级为四参数接口并使用 issue，见 tools/learn/starter.py")
+    role = "teacher" if args.file.resolve() == TEACHER else "learner"
     if args.software_only:
+        if role == "learner":
+            remember(args.seed, "software", [])
         check_project(SimpleNamespace(project=project),random.Random(args.seed))
         print("软件对照通过，含返回值扰动。尚未验证 RTL。")
         return
     seed, requests = args.seed, PUBLIC
-    role = "teacher" if args.file.resolve() == TEACHER else "learner"
     name = "public"
-    if args.transfer:
-        seed, requests = transfer(json.loads(args.transfer.read_text()), source)
-        name = "transfer-" + digest(args.transfer)[:12]
+    paper = args.transfer or args.rehearsal
+    if paper:
+        seed, requests = transfer(json.loads(paper.read_text()), source,
+                                  rehearsal=bool(args.rehearsal))
+        name = ("rehearsal-" if args.rehearsal else "transfer-") + digest(paper)[:12]
     elif args.tiles_only:
         name = "tiles"
     elif args.fault:
         name = "fault-" + args.fault
-    out = ROOT / "build/lab27" / role / name
-    out.mkdir(parents=True, exist_ok=True)
+    if args.archive:
+        out = args.archive
+        out.mkdir(parents=True, exist_ok=False)
+    else:
+        out = ROOT / "build/lab27" / role / name
+        out.mkdir(parents=True, exist_ok=True)
+        if paper:
+            out = Path(tempfile.mkdtemp(prefix="attempt-", dir=out))
+        if role == "learner":
+            # Keep practice history even if a later run overwrites report.json.
+            remember(seed, name, requests)
     status = out / "report.json"
     report = dict(format=FORMAT, status="incomplete", source_sha256=source, seed=seed,
                   inputs=inputs(),
-                  same_as_solution=source == digest(TEACHER), run=name)
+                  same_as_solution=source == digest(TEACHER), run=name,
+                  purpose="review_evidence" if args.archive else "practice")
     save(status, report)
     if args.fault:
         x,w,_ = next(shapes(seed))
@@ -158,7 +188,7 @@ def main():
             report["generation"].append(record)
             print(prompt,cap,record["tokens"],[s["commands"] for s in record["steps"]],
                   record["cpu_request"],record["npu_request"],flush=True)
-        if not args.transfer:
+        if not paper:
             first, narrow, _ = report["generation"]
             require_equal(first["logits_sha256"], narrow["logits_sha256"], "cap", "Th")
             require_equal([s["commands"] for s in narrow["steps"]], [848,520,520], "cap", "13")

@@ -41,12 +41,17 @@ function readPractice(p) {
     return entry;
 }
 
+function uniquePractice(reports) {
+    // readPractice normalizes field order and strips unrelated file metadata.
+    return [...new Map(reports.map(p => [JSON.stringify(p), p])).values()];
+}
+
 function readRecord(raw) {
     const data = JSON.parse(raw);
     const obj = x => x && typeof x === "object" && !Array.isArray(x);
     if (data.version !== 1 || !obj(data.answers) || !obj(data.notes)) throw Error("版本或记录格式不符");
     const clean = {version: 1, answers: {}, notes: {}, papers: data.papers ?? []};
-    clean.practice = (data.practice ?? []).map(readPractice);
+    clean.practice = uniquePractice((data.practice ?? []).map(readPractice));
     if (!Array.isArray(clean.papers) || clean.papers.some(p =>
         !Number.isSafeInteger(p.time) || p.time < 0 || p.time > 8640000000000000 ||
         !Number.isInteger(p.seed) || p.seed < 0 || p.seed > 0xffffffff ||
@@ -367,11 +372,7 @@ function showRecord() {
             const reports = await Promise.all(Array.from(practice.files, async f =>
                 readPractice(JSON.parse(await f.text()))));
             const before = record.practice.length;
-            for (const report of reports) {
-                if (!record.practice.some(r => JSON.stringify(r) === JSON.stringify(report))) {
-                    record.practice.push(report);
-                }
-            }
+            record.practice = uniquePractice([...record.practice, ...reports]);
             save();
             showRecord();
             $("#practice-status").textContent = "本次新增 "+(record.practice.length-before)+" 份，重复报告已跳过。";
