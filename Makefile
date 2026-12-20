@@ -300,3 +300,32 @@ $(STUDIO):
 	$(PYTHON) tools/studio.py $(@:lab%=%) $(LAB_ARGS)
 $(addsuffix -student,$(STUDIO)):
 	$(PYTHON) tools/studio.py $(patsubst lab%-student,%,$@) --student $(LAB_ARGS)
+
+# See docs/STUDIO_REPRODUCTION.md for the scope of each check.
+.PHONY: doctor-lab27 studio-check studio-check-archive studio-check-model studio-preflight studio-reproduce
+doctor-lab27:
+	VERILATOR="$(VERILATOR)" $(PYTHON) tools/infra/doctor_lab27.py
+
+studio-check-archive:
+	@echo "Archive and offline controls only (28-36)"
+	$(PYTHON) -m unittest discover -s tests -p test_studio.py -v
+
+studio-check: studio-check-archive
+	$(PYTHON) -m unittest tools.infra.test_infra -v
+	$(PYTHON) -m unittest discover -s tests -p test_scheduler.py -v
+	$(PYTHON) $(LAB27)/run.py --file tools/learn/solution.py --software-only --seed 2701
+
+studio-check-model:
+	$(PYTHON) tools/studio.py 29
+
+studio-preflight:
+	PYTHON="$(PYTHON)" sh tools/infra/reproduce_studio.sh --check-only
+
+studio-reproduce:
+	PYTHON="$(PYTHON)" sh tools/infra/reproduce_studio.sh --run
+
+# Reserved until the education and model scripts have stable CLI contracts.
+.PHONY: lab27-review lab27-blind verify-delivery lab36-fresh
+lab27-review lab27-blind verify-delivery lab36-fresh:
+	@echo "$@ 尚未接入，不能据此认定通过" >&2
+	@exit 1
