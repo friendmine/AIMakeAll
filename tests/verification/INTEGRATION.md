@@ -1,4 +1,63 @@
-# 候选 1dcd0c40 独立复验
+# AIMakeAll 独立集成复验
+
+## 候选 8d23df6 同轮交付通过
+
+2026-12-20，在 macOS arm64 干净临时副本检出 `8d23df695f328678b8c12db1b634f1e6a8665abb`，源码树 `f71630f197fd9407ccfea8522e3b9549a4afa9e7`。**实验 34 两版均通过，36 独立构建和重放通过。** 首轮 cee7c1d 的两项时序回退及交付拒绝记录保留在下文。两个轮次使用各自的原始证据。
+
+### 同轮来源与交付核对
+
+芯片线 `build/round-728a6a5` 的起点为 1797748127，来源记录为 cee7c1d 加芯片提交 728a6a5。仅复制同轮 31 的 report.json、kv2.pt、rv2/model.bin 和 34 的 optimized.json，保留目录结构、字节和纳秒修改时间。四件原件均晚于起点，复验前后相同。31 的 16 项及 34 的 22 项输入分别与芯片运行目录和候选源码逐项匹配。34 原件与候选的 measured-optimized.json 字节相同，另核验芯片目录的实际 RUN、配置、日志和结果文件。仅凭相同摘要无法判定来源。
+
+| 核验对象 | SHA-256 |
+|---|---|
+| 31/reference/report.json | `1b22d7bb11792be4e45b6e202e7a3fd190164d3799d6cbd3c76f85c64dcc66bf` |
+| 31/reference/kv2.pt | `800fc8987fca9e4a6993ec4efd108cb3abf3f70b48ed18708ccab5a1ce6abe65` |
+| 31/reference/rv2/model.bin | `517d2dae8ea050193fb29907299df5baa5f55163edd760a74341b483049b3742` |
+| 34/reference/optimized.json 与包内 physical.json | `23176ebb2be73bfc0afb4593c3d145df91ae57d6bab6493c70621e18304ed882` |
+| 36/fresh/delivery/manifest.json | `2ce991f924169c3d8a76af6e7f3a92347316de5879113d8fc3540472fc13bd09` |
+| 36/fresh/report.json | `095256331b67c39ea0a39383f56d8f1f1236817027b0dad2f02b4c5f83f6e0bb` |
+
+从空的 36 目录运行 lab36-fresh，重训、编译并仿真两版。交付目录与工程线 `build/review-8d23df6/build/studio/36/fresh/delivery` 逐文件一致，清单覆盖 57 个文件，另核对报告 35 项源码摘要。verify-delivery 在新临时目录再次执行数字流程，清单和报告相同。工程线 logs/SHA256SUMS 的 8 项在重放前后均匹配。
+
+### 原始物理指标与选型
+
+按 fold 的 RUN_2026-12-20_14-29-23 和 stream 的 RUN_2026-12-20_14-32-32 核对 resolved.json、详细布线步骤配置及 Tcl、final/metrics.json、全局拥塞日志、各角 checks.rpt、三档功耗日志和请求 UART。两个详细布线步骤均为 16 线程，包装器设置作业数 2。时钟 50 ns，面积边界 650 × 650 µm。两版九角建立及保持均为正，电容、转换、天线违规网和引脚、路由天线错误、最终 DRC、各层溢出均为零。
+
+| 实测项 | fold | stream |
+|---|---:|---:|
+| 最差建立 / 保持 ns | 22.852186568 / 0.311076007 | 12.681120513 / 0.356017448 |
+| 单元面积 µm² / 线长 µm | 100495 / 365182 | 167164 / 543851 |
+| 0.01 / 0.1 / 0.25 翻转率估算功耗 mW | 1.36532413 / 1.51383702 / 1.76021073 | 1.34687300 / 1.38602091 / 1.45124819 |
+| 实验 34 精确激活整请求拍数 | 13936193 | 13932161 |
+| 实验 36 整请求拍数 | 8666414 | 8665934 |
+
+相对教学基线，stream 最差建立和保持分别增加 0.007105 和 0.021982 ps，按未舍入值通过，面积持平、线长减少 22 µm、三档功耗均下降。fold 最差保持减少 74.591946 ps，仍满足非负门槛。两版均满足 180000 µm²、16000000 拍、24576 B 缓存、测试 PPL 12 和零错误约束。按面积优先、同面积再比周期独立排序选中 **fold**，少 66669 µm²，36 整请求多 480 拍。
+
+### 数值、负例及严格验收
+
+- 独立解析 34 和 36 的四份 UART，以末步 E 减首步 U 复算整请求。Th 的三个输出均为 101/32/97。34 三步命令为 272/168/168，36 为 480/304/304。各自两版的 768 项分数位模式一致，逐步最大值索引与输出一致。36 分数 SHA-256 为 `f1eb5f4218f17bb909c5e3829d768c57c29a8aa067d5f8a8a942b14cd6c71b30`，最大主机误差 0.00000286102294921875，低于 0.002。
+- 36 测试 PPL 10.350446911804912，训练记录测试 PPL 10.352981024310674。重训权重、量化字节与 31 对照通过，nm 复核 ELF 的 keys、values 各 12288 B，合计恰达上限。服务隔离检查通过，主机峰值 KV 为 6400 B。
+- 12 项策略探针、打包权重扰动和零面积拒绝通过。两个正式入口对 first-measurement.json、verified-run.json 均退出 2，分别报状态失败和归档。另在一次性包副本中单独向 stream.uart 追加空格、增加额外文件、向清单追加空格，重放入口三次均非零拒绝。未改原件。
+- 基础测试 80/80，studio-check 分组 5、6、6 项及轻量检查通过。studio-check-strict 通过，含 Chrome 直接导入和恢复均计 1 份、拒绝公开示例、同题首败和成功记录保留、缺工具、错配、归档、周期负对照及四组实验 27 整机回归。
+- **失败及未验**。本轮无意外失败。链接器有 libnosys 未实现系统调用警告，未阻止两次构建和仿真。未重跑物理布线或重新提取寄生，未做独立真人评分、异机复现、七天复测、远程 CI 或制造签核。报告 independent_review 仍为 pending。
+
+### 复验命令与外部依赖
+
+在干净候选副本按上述路径放入四件同轮原件。使用 Python 3.11.7、PyTorch 2.14.1、NumPy 2.4.2、RV32 GCC 15.1.0、Binutils 2.45、Verilator 5.044、Apple clang 21.0.0、make、Node 和 Chrome。原始物理核对还依赖芯片线保留的 LibreLane 运行目录及功耗日志。已有交付时省略新建命令，保留已生成的包。
+
+```sh
+export PYTHON="$HOME/.pyenv/versions/3.11.7/bin/python3"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export ROUND_START=1797748127 REPORT34=build/studio/34/reference/optimized.json
+"$PYTHON" labs/34-closure/optimize.py --check "$REPORT34"
+make -j1 lab36-fresh
+make -j1 verify-delivery
+make -j1 test studio-check studio-check-strict
+```
+
+---
+
+## 候选 1dcd0c40 独立复验
 
 2026-12-20，macOS arm64，临时 Git 副本串行自测。四项基线失败均转绿，未改原验收脚本。此次没有执行布线、真实 34 → 36 新交付与重放、远程 CI、真人评审、七天复测或第二台机器复现。
 
