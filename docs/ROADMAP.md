@@ -47,13 +47,13 @@
 | [31 · 分组查询注意力与 KV 缓存](../labs/31-gqa/README.md) · [实测](../labs/31-gqa/verified-run.json) · [换题](../labs/31-gqa/verified-transfer.json) | KV 每位置 512→256 B，三种子平均测试 PPL 9.868→10.182，完整请求 14,208,937→13,932,161 拍 | ELF 实占与理论相等，缓存对重算误差 <2×10⁻⁵，固件逐项误差 <0.002 |
 | [32 · 图编译、存储复用与双后端](../labs/32-compiler/README.md) · [实测](../labs/32-compiler/verified-run.json) · [换题](../labs/32-compiler/verified-transfer.json) | 两图临时池 816/1,200 B。两种阵列各执行 48/44 条命令 | 中间值精确，活跃地址不冲突，坏图零提交 |
 | [33 · 用周期决定是否加速 GELU](../labs/33-nonlinear/README.md) · [实测](../labs/33-nonlinear/verified-run.json) · [换题](../labs/33-nonlinear/verified-transfer.json) | GELU 短请求 13,962,771→8,594,864 拍，长请求 71,585,440→49,445,202 拍 | 22,070 点误差 ≤0.0046，测试 PPL 上升 ≤1%，两条提示输出不变 |
-| [34 · 九角时序、电气修复与能耗](../labs/34-closure/README.md) · [实测](../labs/34-closure/verified-run.json) · [换题](../labs/34-closure/verified-transfer.json) | 流式电容/转换 50/1,714→0/0，折叠仍有 1/5。假定活动率 0.1 时分别估算 965.5/1,055.8 µJ | 九角建立保持非负、布线零错误、电气两项清零才可入选 |
+| [34 · 九角时序、电气修复与能耗](../labs/34-closure/README.md) · [实测](../labs/34-closure/verified-run.json) · [换题](../labs/34-closure/verified-transfer.json) | 教学基线的折叠版有 1 项电容和 5 项转换违规。V2 修复后两版均为 0/0，活动率 0.1 时流式和折叠分别估算 965.5 和 1,054.9 µJ | 九角建立保持非负、布线零错误、电气两项清零才可入选 |
 | [35 · 多请求服务与缓存隔离](../labs/35-serving/README.md) · [实测](../labs/35-serving/verified-run.json) · [换题](../labs/35-serving/verified-transfer.json) | 主机串行/四路吞吐中位数 7,299/19,600 B/s，后续间隔 p95 约 141/171 µs | 逐请求结果一致，取消与拒绝符合预期，活动 KV ≤16 KiB，最终预留零 |
-| [36 · 从需求到整机交付](../labs/36-capstone/README.md) · [实测](../labs/36-capstone/verified-run.json) · [换题](../labs/36-capstone/verified-transfer.json) | 两套 RTL 的 768 项一致。Th 为 8,665,934/8,666,414 拍。流式入选，Chip 换题两端均为 13,494,507 拍 | PPL ≤12、KV ≤24 KiB、面积 ≤180,000 µm²，周期与物理门槛全过。真人考核待执行 |
+| [36 · 从需求到整机交付](../labs/36-capstone/README.md) · [实测](../labs/36-capstone/verified-run.json) · [换题](../labs/36-capstone/verified-transfer.json) | 两套 RTL 的 768 项一致。Th 为 8,665,934/8,666,414 拍。教学基线选流式，V2 同轮交付选折叠。基线换题 Chip 两端均为 13,494,507 拍 | PPL ≤12、KV ≤24 KiB、面积 ≤180,000 µm²，周期与物理门槛全过。真人考核待执行 |
 
 **交接顺序**　28 交两种阵列和周期预测。29–31 交反向引擎、训练配方、检查点与缓存 ABI。32–33 交图、内存计划、首差、逐步计时与近似边界。34–35 交九角、活动率、到达轨迹和取消记录。36 把 27 的调度接入九投影，保存 `delivery/manifest.json`，由评审复查质量、数值、时序、资源、落选原因及复现。
 
-**边界**　34 的设计边界为整字 DMA 的 projection_mmio，不包含 CPU、内存和独立 ROM。36 在此约束下用软件 GELU 表。折叠方案保留为可执行的反例。35 只报告主机测量。个人通过还需[独立答辩](../labs/36-capstone/exam.md)和延迟复验。
+**边界**　34 的设计边界为整字 DMA 的 projection_mmio，不包含 CPU、内存和独立 ROM。36 在此约束下用软件 GELU 表。教学基线保留折叠版电气违规的反例。[V2 同轮复验](../tests/verification/INTEGRATION.md)记录了修复后的两版与交付重放。35 只报告主机测量。个人通过还需[独立答辩](../labs/36-capstone/exam.md)和延迟复验。
 
 ### 实验 27 的实施与验收
 
