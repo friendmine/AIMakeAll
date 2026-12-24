@@ -261,6 +261,23 @@ def toolchain():
     return result
 
 
+class ReplayClock:
+    """Logical time for Lab 36 isolation checks only. Never use for latency."""
+
+    tick_ns = 100_000
+
+    def __init__(self):
+        self.now = 0
+
+    def perf_counter_ns(self):
+        current = self.now
+        self.now += self.tick_ns
+        return current
+
+    def sleep(self, seconds):
+        self.now += round(seconds * 1_000_000_000)
+
+
 class FreshTask(Task):
     def use(self, n=None, file=None):
         mod = super().use(n, file)
@@ -269,6 +286,10 @@ class FreshTask(Task):
             mod.soc = lambda: self.use(33, "platform_rtl.py").build(
                 self.out / "stream-obj"
             )
+        if (n, file) == (35, None):
+            # Task.use creates an isolated module. Keep Lab 35 benchmarks and
+            # the process-wide time module on the real host clock.
+            mod.time = ReplayClock()
         return mod
 
 
@@ -356,6 +377,7 @@ def build(work, raw, designs, tools, since):
     (out / "physical.json").write_bytes(raw)
     write(out / "provenance.json", provenance(raw, tools, since))
     result = runner.run(t)
+    result["host_clock"] = {"mode": "logical", "tick_ns": ReplayClock.tick_ns}
     check_checkpoint(out, json.loads(raw))
     for name in designs:
         uart = work / name / "inference" / "uart"
